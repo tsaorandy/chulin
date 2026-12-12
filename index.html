@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>竹林中學國中部一年級（7A）｜個人化預習與段考弱點複習平台</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -71,6 +72,14 @@
       flex: 1;
     }
 
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+
     .badge-mvp {
       display: inline-block;
       background: var(--blue);
@@ -79,7 +88,26 @@
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
-      margin-bottom: 2px;
+    }
+
+    .sync-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .sync-badge.ok {
+      background: var(--green-bg);
+      color: var(--green-tx);
+      border: 1px solid var(--green-bd);
+    }
+    .sync-badge.err {
+      background: var(--red-bg);
+      color: var(--red-tx);
+      border: 1px solid var(--red-bd);
     }
 
     .site-title {
@@ -235,6 +263,11 @@
       background: var(--amber-bg);
       border: 1px solid var(--amber-bd);
       color: var(--amber-tx);
+    }
+    .notice-red {
+      background: var(--red-bg);
+      border: 1px solid var(--red-bd);
+      color: var(--red-tx);
     }
 
     .cards-grid {
@@ -511,7 +544,6 @@
       display: none !important;
     }
 
-    /* 互動練習視窗 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -618,11 +650,14 @@
     <div class="container">
       <div class="header-top">
         <div class="header-title-wrap">
-          <span class="badge-mvp">MVP 本機版</span>
+          <div class="badge-row">
+            <span class="badge-mvp">Supabase 雲端版</span>
+            <span id="sync-status-badge" class="sync-badge">連線同步中...</span>
+          </div>
           <h1 class="site-title">竹林中學國中部一年級（7A）</h1>
-          <p class="site-subtitle">新北市永和區｜課前微預習 × 平時考錯題追蹤 × 段考弱點變式題特訓（全七科完整版）</p>
+          <p class="site-subtitle">新北市永和區｜課前微預習 × 平時考錯題追蹤 × 段考弱點變式題特訓（全七科雲端同步）</p>
         </div>
-        <button type="button" class="btn-reset" onclick="resetDemoData()">重置資料</button>
+        <button type="button" class="btn-reset" onclick="resetDemoData()">重置雲端範例</button>
       </div>
     </div>
 
@@ -660,6 +695,8 @@
 
   <main class="page-main">
     <div class="container">
+      <div id="cloud-error-banner" class="notice-box notice-red hidden"></div>
+
       <div id="subject-filter-bar" class="filter-row">
         <span class="filter-caption">科目篩選：</span>
         <button type="button" class="chip-btn active" data-sub="ALL" onclick="setSubjectFilter('ALL')">全部七科</button>
@@ -675,7 +712,7 @@
       <!-- 分頁 1：課前預習 -->
       <section id="section-preview">
         <div class="notice-box notice-blue">
-          <strong>使用方式：</strong>上課前花 3 分鐘閱讀核心觀念與記憶口訣，完成下方 1 題觀念小檢核，答對後系統會自動標記「已完成預習」。
+          <strong>使用方式：</strong>上課前花 3 分鐘閱讀核心觀念與記憶口訣，完成下方 1 題觀念小檢核，答對後系統會自動標記「已完成預習」並同步至雲端資料庫。
         </div>
         <div id="preview-list" class="cards-grid"></div>
       </section>
@@ -684,7 +721,7 @@
       <section id="section-mistake" class="hidden">
         <div class="card">
           <h2 class="form-title">登錄新的平時考／小考錯題</h2>
-          <p class="form-desc">考完試把錯的觀念記下來，系統會自動列為「🔴 紅燈待複習」，在段考前安排變式題特訓。</p>
+          <p class="form-desc">考完試把錯的觀念記下來，系統會自動存入雲端並列為「🔴 紅燈待複習」，在段考前安排變式題特訓。</p>
           <form id="mistake-form" class="form-grid" onsubmit="handleAddMistake(event)">
             <div class="field-group">
               <label class="field-label" for="form-kp-id">選擇對應知識點（七上一段）</label>
@@ -714,7 +751,7 @@
               <textarea id="form-question-text" rows="2" class="field-control" required placeholder="簡單寫下當時錯的題目內容..."></textarea>
             </div>
             <div class="field-group span-2">
-              <button type="submit" class="btn-primary">＋ 加入段考弱點清單</button>
+              <button type="submit" id="btn-submit-mistake" class="btn-primary">＋ 儲存至雲端弱點清單</button>
             </div>
           </form>
         </div>
@@ -761,6 +798,11 @@
   </div>
 
   <script>
+    // Supabase 雲端連線設定
+    const SUPABASE_URL = 'https://trdofztxgjlvgrnanlpd.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_lrnQQIvSffXoPWwr2VOK0w_6BsbCGuu';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     const SUBJECT_META = {
       MATH:    { label: '數學', publisher: '康軒版' },
       BIO:     { label: '生物', publisher: '康軒版' },
@@ -970,71 +1012,150 @@
       }
     ];
 
-    const STORAGE_KEY = 'chulin_7a_platform_v3';
+    const DEFAULT_PREVIEWS = ['M-7A-KH-E1-U1-04'];
+    const DEFAULT_MISTAKES = [
+      {
+        id: 'm-init-1',
+        kp_id: 'M-7A-KH-E1-U1-04',
+        quiz_title: '數學 1-1 隨堂小考',
+        question_text: '若 |x| = 6，求 x 的值，我只寫了 6 漏掉 -6。',
+        error_reason: '觀念不清',
+        student_note: '距離原點 6 單位有左右兩邊！',
+        status: 'PENDING',
+        streak: 0,
+        created_at: '2026-09-18'
+      },
+      {
+        id: 'm-init-2',
+        kp_id: 'G-7A-HL-E1-U1-01',
+        quiz_title: '地理第一章平時測驗',
+        question_text: '看到度數往左變大誤判成東經。',
+        error_reason: '圖表史料判讀失誤',
+        student_note: '往右變大才是東經（E），往左變大是西經（W）。',
+        status: 'REVIEWING',
+        streak: 1,
+        created_at: '2026-09-20'
+      },
+      {
+        id: 'm-init-3',
+        kp_id: 'H-7A-HL-E1-U1-01',
+        quiz_title: '歷史第一篇小考',
+        question_text: '把長濱文化誤選成已經會燒製陶器。',
+        error_reason: '專有名詞混淆',
+        student_note: '長濱文化是舊石器時代，還不會燒陶器！',
+        status: 'PENDING',
+        streak: 0,
+        created_at: '2026-09-21'
+      }
+    ];
 
-    const DEFAULT_STATE = {
-      completedPreviews: ['M-7A-KH-E1-U1-04'],
-      mistakes: [
-        {
-          id: 'm-init-1',
-          kp_id: 'M-7A-KH-E1-U1-04',
-          quiz_title: '數學 1-1 隨堂小考',
-          question_text: '若 |x| = 6，求 x 的值，我只寫了 6 漏掉 -6。',
-          error_reason: '觀念不清',
-          student_note: '距離原點 6 單位有左右兩邊！',
-          status: 'PENDING',
-          streak: 0,
-          created_at: '2026-09-18'
-        },
-        {
-          id: 'm-init-2',
-          kp_id: 'G-7A-HL-E1-U1-01',
-          quiz_title: '地理第一章平時測驗',
-          question_text: '看到度數往左變大誤判成東經。',
-          error_reason: '圖表史料判讀失誤',
-          student_note: '往右變大才是東經（E），往左變大是西經（W）。',
-          status: 'REVIEWING',
-          streak: 1,
-          created_at: '2026-09-20'
-        },
-        {
-          id: 'm-init-3',
-          kp_id: 'H-7A-HL-E1-U1-01',
-          quiz_title: '歷史第一篇小考',
-          question_text: '把長濱文化誤選成已經會燒製陶器。',
-          error_reason: '專有名詞混淆',
-          student_note: '長濱文化是舊石器時代，還不會燒陶器！',
-          status: 'PENDING',
-          streak: 0,
-          created_at: '2026-09-21'
-        }
-      ]
+    let state = {
+      completedPreviews: [],
+      mistakes: []
     };
-
-    let state = loadState();
     let currentSubject = 'ALL';
     let activePracticeMistakeId = null;
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    function setSyncBadge(mode, text) {
+      const badge = document.getElementById('sync-status-badge');
+      badge.className = 'sync-badge' + (mode ? ' ' + mode : '');
+      badge.textContent = text;
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-      updateStats();
+    function showCloudError(msg) {
+      const banner = document.getElementById('cloud-error-banner');
+      if (!msg) {
+        banner.classList.add('hidden');
+        banner.textContent = '';
+      } else {
+        banner.classList.remove('hidden');
+        banner.innerHTML = '<strong>雲端連線提醒：</strong>' + msg;
+      }
     }
 
-    function resetDemoData() {
-      if (!confirm('確定要將預習勾選與錯題進度重置為預設範例嗎？')) return;
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      saveState();
+    async function initCloudData() {
+      setSyncBadge('', '連線同步中...');
+      showCloudError('');
+      try {
+        const [prevRes, misRes] = await Promise.all([
+          sb.from('preview_progress').select('*'),
+          sb.from('mistake_records').select('*')
+        ]);
+
+        if (prevRes.error) throw prevRes.error;
+        if (misRes.error) throw misRes.error;
+
+        // 若雲端資料表目前完全是空的，自動寫入預設範例方便立即操作
+        if (prevRes.data.length === 0 && misRes.data.length === 0) {
+          await seedDefaultData();
+          return;
+        }
+
+        state.completedPreviews = prevRes.data
+          .filter(row => row.completed)
+          .map(row => row.kp_id);
+
+        state.mistakes = misRes.data.map(row => ({
+          id: row.id,
+          kp_id: row.kp_id,
+          quiz_title: row.quiz_title,
+          question_text: row.question_text,
+          error_reason: row.error_reason,
+          student_note: row.student_note || '',
+          status: row.status || 'PENDING',
+          streak: Number(row.streak || 0),
+          created_at: row.created_at || ''
+        }));
+
+        setSyncBadge('ok', '☁️ 已連線雲端');
+        renderAll();
+      } catch (err) {
+        console.error(err);
+        setSyncBadge('err', '⚠️ 雲端連線異常');
+        showCloudError('無法讀取 Supabase 資料表（' + (err.message || '連線錯誤') + '）。請確認已在 SQL Editor 執行建表指令。');
+        renderAll();
+      }
+    }
+
+    async function seedDefaultData() {
+      setSyncBadge('', '初始化雲端範例...');
+      const prevRows = DEFAULT_PREVIEWS.map(kp_id => ({
+        kp_id,
+        completed: true,
+        updated_at: new Date().toISOString()
+      }));
+      const misRows = DEFAULT_MISTAKES.map(m => ({
+        ...m,
+        updated_at: new Date().toISOString()
+      }));
+
+      const [r1, r2] = await Promise.all([
+        sb.from('preview_progress').upsert(prevRows),
+        sb.from('mistake_records').upsert(misRows)
+      ]);
+      if (r1.error) throw r1.error;
+      if (r2.error) throw r2.error;
+
+      state.completedPreviews = [...DEFAULT_PREVIEWS];
+      state.mistakes = JSON.parse(JSON.stringify(DEFAULT_MISTAKES));
+      setSyncBadge('ok', '☁️ 已連線雲端');
       renderAll();
+    }
+
+    async function resetDemoData() {
+      if (!confirm('確定要將雲端上的預習勾選與錯題進度重置為預設範例嗎？')) return;
+      try {
+        setSyncBadge('', '正在重置雲端資料...');
+        await Promise.all([
+          sb.from('preview_progress').delete().neq('kp_id', ''),
+          sb.from('mistake_records').delete().neq('id', '')
+        ]);
+        await seedDefaultData();
+      } catch (err) {
+        console.error(err);
+        setSyncBadge('err', '⚠️ 重置失敗');
+        alert('重置雲端資料失敗：' + (err.message || '請稍後再試'));
+      }
     }
 
     function updateStats() {
@@ -1104,7 +1225,7 @@
       }).join('');
     }
 
-    function answerPreviewCheck(kpId, chosenIdx) {
+    async function answerPreviewCheck(kpId, chosenIdx) {
       const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === kpId);
       const fb = document.getElementById('check-fb-' + kpId);
       const isCorrect = chosenIdx === kp.check.answer;
@@ -1115,7 +1236,19 @@
         fb.innerHTML = `<strong>🎉 答對了！</strong> ${kp.check.explain}`;
         if (!state.completedPreviews.includes(kpId)) {
           state.completedPreviews.push(kpId);
-          saveState();
+          updateStats();
+          setSyncBadge('', '儲存預習進度...');
+          const { error } = await sb.from('preview_progress').upsert({
+            kp_id: kpId,
+            completed: true,
+            updated_at: new Date().toISOString()
+          });
+          if (error) {
+            console.error(error);
+            setSyncBadge('err', '⚠️ 儲存失敗');
+          } else {
+            setSyncBadge('ok', '☁️ 已同步雲端');
+          }
           setTimeout(() => renderPreviews(), 700);
         }
       } else {
@@ -1124,31 +1257,47 @@
       }
     }
 
-    function handleAddMistake(e) {
+    async function handleAddMistake(e) {
       e.preventDefault();
-      const kpId = document.getElementById('form-kp-id').value;
-      const quizTitle = document.getElementById('form-quiz-title').value.trim();
-      const errorReason = document.getElementById('form-error-reason').value;
-      const studentNote = document.getElementById('form-student-note').value.trim();
-      const questionText = document.getElementById('form-question-text').value.trim();
+      const btn = document.getElementById('btn-submit-mistake');
+      btn.disabled = true;
+      btn.textContent = '正在寫入雲端...';
 
-      state.mistakes.unshift({
+      const newRecord = {
         id: 'm-' + Date.now(),
-        kp_id: kpId,
-        quiz_title: quizTitle,
-        question_text: questionText,
-        error_reason: errorReason,
-        student_note: studentNote,
+        kp_id: document.getElementById('form-kp-id').value,
+        quiz_title: document.getElementById('form-quiz-title').value.trim(),
+        question_text: document.getElementById('form-question-text').value.trim(),
+        error_reason: document.getElementById('form-error-reason').value,
+        student_note: document.getElementById('form-student-note').value.trim(),
         status: 'PENDING',
         streak: 0,
         created_at: new Date().toISOString().slice(0, 10)
-      });
+      };
 
-      saveState();
-      e.target.reset();
-      renderMistakeHistory();
-      renderReviewList();
-      alert('已成功加入弱點清單！可切換到「3. 弱點特訓」進行變式題練習。');
+      try {
+        setSyncBadge('', '寫入雲端中...');
+        const { error } = await sb.from('mistake_records').insert({
+          ...newRecord,
+          updated_at: new Date().toISOString()
+        });
+        if (error) throw error;
+
+        state.mistakes.unshift(newRecord);
+        updateStats();
+        e.target.reset();
+        renderMistakeHistory();
+        renderReviewList();
+        setSyncBadge('ok', '☁️ 已同步雲端');
+        alert('已成功存入雲端弱點清單！可切換到「3. 弱點特訓」進行變式題練習。');
+      } catch (err) {
+        console.error(err);
+        setSyncBadge('err', '⚠️ 寫入失敗');
+        alert('寫入雲端失敗：' + (err.message || '請檢查網路或資料表設定'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '＋ 儲存至雲端弱點清單';
+      }
     }
 
     function getStatusPill(status) {
@@ -1271,7 +1420,7 @@
       `).join('');
     }
 
-    function submitVariantAnswer(chosenIdx) {
+    async function submitVariantAnswer(chosenIdx) {
       const m = state.mistakes.find(item => item.id === activePracticeMistakeId);
       const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === m.kp_id);
       const variantIndex = m.streak % kp.variants.length;
@@ -1303,8 +1452,25 @@
         nextBtn.classList.remove('hidden');
       }
 
-      saveState();
+      updateStats();
       document.getElementById('modal-streak').textContent = `${m.streak} / 2 題`;
+
+      setSyncBadge('', '更新雲端燈號...');
+      const { error } = await sb
+        .from('mistake_records')
+        .update({
+          status: m.status,
+          streak: m.streak,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', m.id);
+
+      if (error) {
+        console.error(error);
+        setSyncBadge('err', '⚠️ 更新失敗');
+      } else {
+        setSyncBadge('ok', '☁️ 已同步雲端');
+      }
     }
 
     function nextVariantQuestion() {
@@ -1319,7 +1485,7 @@
     }
 
     populateKpDropdown();
-    renderAll();
+    initCloudData();
   </script>
 </body>
 </html>

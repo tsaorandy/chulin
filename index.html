@@ -666,7 +666,7 @@
         <div class="stats-grid">
           <div class="stat-box">
             <span class="stat-label">七上一段知識點</span>
-            <span id="stat-total-kp" class="stat-num">7</span>
+            <span id="stat-total-kp" class="stat-num">0</span>
           </div>
           <div class="stat-box red">
             <span class="stat-label">🔴 紅燈待複習</span>
@@ -813,204 +813,21 @@
       CIVICS:  { label: '公民', publisher: '翰林版' }
     };
 
-    const KNOWLEDGE_POINTS = [
-      {
-        kp_id: 'M-7A-KH-E1-U1-04',
-        subject: 'MATH',
-        chapter: '1-1 負數與數線',
-        kp_name: '絕對值的幾何意義與大小比較',
-        summary: '在數線上，一個數與原點（0）的距離稱為「絕對值」，記作 |a|。距離不會是負數，因此任何數的絕對值都 ≥ 0；負數的絕對值越大，在數線上越靠左，實際數值反而越小。',
-        tip: '口訣：絕對值看距離，永遠大於或等於 0；負數比大小，絕對值大的反而小。',
-        check: {
-          q: '若 |x| = 6，則 x 的值為何？',
-          options: ['只有 6', '只有 -6', '6 或 -6', '0'],
-          answer: 2,
-          explain: '數線上與原點距離為 6 的點有左右兩側，分別是 6 與 -6。'
-        },
-        variants: [
-          {
-            q: '【變式 1】請問絕對值小於 3 的整數共有多少個？',
-            options: ['2 個（1, 2）', '3 個（0, 1, 2）', '5 個（-2, -1, 0, 1, 2）', '6 個'],
-            answer: 2,
-            explain: '與原點距離小於 3 的整數包含正整數 1、2，負整數 -1、-2，以及原點 0，共 5 個。'
-          },
-          {
-            q: '【變式 2】比較甲 = -5、乙 = -8、丙 = |-8| 三數的大小關係，何者正確？',
-            options: ['乙 > 甲 > 丙', '丙 > 甲 > 乙', '丙 > 乙 > 甲', '甲 > 乙 > 丙'],
-            answer: 1,
-            explain: '丙 = |-8| = 8 為正數最大；負數比較中 -5 在 -8 右邊，故 8 > -5 > -8，即 丙 > 甲 > 乙。'
-          }
-        ]
-      },
-      {
-        kp_id: 'B-7A-KH-E1-U1-02',
-        subject: 'BIO',
-        chapter: '1-1 細胞的發現與構造',
-        kp_name: '動植物細胞構造與葉綠體分布',
-        summary: '動、植物細胞都有細胞膜、細胞質與細胞核；植物細胞多了「細胞壁」（維持固定形狀）與「葉綠體」（行光合作用）。但並非所有植物細胞都有葉綠體，不照光的部位（如洋蔥表皮）通常沒有葉綠體。',
-        tip: '口訣：細胞壁撐形狀，葉綠體行光合；照不到光的植物表皮細胞沒有葉綠體。',
-        check: {
-          q: '下列哪一種細胞通常不具有葉綠體？',
-          options: ['水蘊草葉片細胞', '葉片保衛細胞', '洋蔥表皮細胞', '綠色藻類細胞'],
-          answer: 2,
-          explain: '洋蔥鱗葉位於地下不見光，其表皮細胞具有細胞壁但沒有葉綠體。'
-        },
-        variants: [
-          {
-            q: '【變式 1】用顯微鏡觀察人類口腔皮膜細胞與水蘊草葉片細胞，兩者「共同具有」的構造為何？',
-            options: ['細胞壁', '葉綠體', '細胞核', '大型中央液泡'],
-            answer: 2,
-            explain: '動物與植物細胞皆為真核細胞，共同具有細胞膜、細胞質與細胞核。'
-          },
-          {
-            q: '【變式 2】小華在顯微鏡下看到某細胞具有「細胞壁」，但完全找不到「葉綠體」，這個細胞最可能是下列何者？',
-            options: ['人類紅血球', '洋蔥鱗葉表皮細胞', '青蛙表皮細胞', '變形蟲'],
-            answer: 1,
-            explain: '動物與原生動物沒有細胞壁；洋蔥表皮細胞屬於植物細胞有細胞壁，但無葉綠體。'
-          }
-        ]
-      },
-      {
-        kp_id: 'C-7A-HL-E1-U1-01',
-        subject: 'CHINESE',
-        chapter: '第一課 夏夜',
-        kp_name: '擬人修辭與自然寫景判讀',
-        summary: '「擬人法」是把非人的事物（如昆蟲、星星、風、夜晚）當作人來描寫，賦予人類的動作、情感或語言。判斷時先抓主詞是否非人，再看動詞是否為人類專屬行為，避免將純粹自然現象誤判為擬人。',
-        tip: '口訣：先看主詞非人類，再看動作像不像人；單純風吹草動不算擬人。',
-        check: {
-          q: '下列哪一句最可能「未使用」擬人修辭？',
-          options: ['螢火蟲提著燈籠在草叢間散步', '夏夜的微風輕輕拂過臉龐', '蟬兒在樹梢唱著夏天的歌', '星星在夜空對著我們眨眼'],
-          answer: 1,
-          explain: '「微風輕輕拂過臉龐」屬於自然現象與觸覺描寫，並未賦予風人類的行為或情感。'
-        },
-        variants: [
-          {
-            q: '【變式 1】「夜幕低垂，月亮悄悄地爬上了山頭，溫柔地看著熟睡的大地。」這段文字主要運用了哪種修辭？',
-            options: ['譬喻法', '擬人法', '誇飾法', '設問法'],
-            answer: 1,
-            explain: '「悄悄地爬上」、「溫柔地看著」皆將月亮賦予人類的動作與神態，屬於擬人法。'
-          },
-          {
-            q: '【變式 2】下列詩句中，何者與「風兒在樹葉間捉迷藏」使用相同的修辭技巧？',
-            options: ['彎彎的月亮像一條小船', '雨點在屋頂上快樂地跳舞', '教室裡安靜得連針掉下來都聽得見', '山高水長，情誼永存'],
-            answer: 1,
-            explain: '「快樂地跳舞」與題幹的「捉迷藏」皆把自然現象擬人化；「像一條小船」則是譬喻法。'
-          }
-        ]
-      },
-      {
-        kp_id: 'E-7A-KH-E1-U1-01',
-        subject: 'ENGLISH',
-        chapter: 'Lesson 1',
-        kp_name: '不規則名詞複數與 be 動詞一致',
-        summary: '英語可數名詞變複數時，除一般加 -s / -es 外，部分常見名詞為不規則變化，例如 child → children、man → men、woman → women。當主詞為複數時，be 動詞需搭配使用 are。',
-        tip: '口訣：child 變 children 不加 s；複數主詞記得配 are。',
-        check: {
-          q: 'There are two ______ in the park. 空格最適合填入何者？',
-          options: ['child', 'childs', 'children', 'childrens'],
-          answer: 2,
-          explain: 'child 的複數為不規則變化 children，字尾不需要再加 s。'
-        },
-        variants: [
-          {
-            q: '【變式 1】Those ______ over there ______ my English teachers.',
-            options: ['woman; is', 'women; is', 'women; are', 'womans; are'],
-            answer: 2,
-            explain: 'Those 後接複數名詞 women，且複數主詞需搭配複數 be 動詞 are。'
-          },
-          {
-            q: '【變式 2】選出文法完全正確的句子：',
-            options: ['The three mans are tall.', 'Two children is playing there.', 'These men are from Taiwan.', 'My uncle has two childs.'],
-            answer: 2,
-            explain: 'man 的複數為 men，搭配複數動詞 are，故 These men are from Taiwan. 正確。'
-          }
-        ]
-      },
-      {
-        kp_id: 'G-7A-HL-E1-U1-01',
-        subject: 'GEO',
-        chapter: '第一章 位置與地圖',
-        kp_name: '經緯度判讀與東西南北半球劃分',
-        summary: '赤道（0°緯線）將地球分為南、北半球，越往北緯度越大為北緯（N）；本初經線（0°經線）往東遞增為東經（E），往西遞增為西經（W）。台灣約位於東經 120°～122°、北緯 22°～25°。',
-        tip: '口訣：橫緯豎經；往北變大是北半球，往東變大是東半球。',
-        check: {
-          q: '某地經緯度為（121°E, 25°N），請問該地位於哪兩個半球？',
-          options: ['東半球、北半球', '西半球、北半球', '東半球、南半球', '西半球、南半球'],
-          answer: 0,
-          explain: 'E 代表東經（東半球），N 代表北緯（北半球）。'
-        },
-        variants: [
-          {
-            q: '【變式 1】在地圖上觀察經線度數，若發現越往「左邊（西方）」度數越來越大，代表該區域位於哪裡？',
-            options: ['東半球', '西半球', '北半球', '南半球'],
-            answer: 1,
-            explain: '從本初經線（0°）向西遞增至 180° 為西經，屬於西半球。'
-          },
-          {
-            q: '【變式 2】甲地（30°N, 110°E）與乙地（15°S, 110°E）相比，兩地具有下列哪項共同特徵？',
-            options: ['都在北半球', '都在南半球', '都在東半球', '緯度相同'],
-            answer: 2,
-            explain: '兩地經度皆為 110°E，因此皆位於東半球，但一在北半球、一在南半球。'
-          }
-        ]
-      },
-      {
-        kp_id: 'H-7A-HL-E1-U1-01',
-        subject: 'HIST',
-        chapter: '第一篇 史前台灣與原住民族',
-        kp_name: '舊石器與新石器時代文化特徵比較',
-        summary: '台灣舊石器時代代表為「長濱文化」，特徵是打製石器、已知用火、採集漁獵；新石器時代（如大坌坑、圓山、卑南文化）則出現「磨製石器」、「燒製陶器」與農業定居生活，卑南文化更以精美玉器與石板棺聞名。',
-        tip: '口訣：舊石器「打石用火無陶器」；新石器「磨石燒陶開始種田」。',
-        check: {
-          q: '考古學家在某遺址發現大量「燒製陶器」與「磨製石器」，此遺址最可能屬於哪個時代？',
-          options: ['舊石器時代', '新石器時代', '金屬器時代', '荷西時期'],
-          answer: 1,
-          explain: '磨製石器與燒製陶器是新石器時代的重要指標。'
-        },
-        variants: [
-          {
-            q: '【變式 1】台東「長濱文化」先民的生活方式，下列敘述何者正確？',
-            options: ['已經會製作精美玉器陪葬', '懂得燒製繩紋陶器儲存食物', '使用敲打而成的石器並已知用火', '已發展出成熟的稻作農業'],
-            answer: 2,
-            explain: '長濱文化屬於舊石器時代，以打製石器、採集漁獵與已知用火為主要特徵。'
-          },
-          {
-            q: '【變式 2】若博物館展出「石板棺」與「人獸形玉玦」等史前文物，這最可能出土自哪一處新石器時代遺址？',
-            options: ['台東長濱文化', '台東卑南文化', '新北十三行文化', '苗栗網形文化'],
-            answer: 1,
-            explain: '台東卑南文化屬於新石器時代晚期，以石板棺墓葬與精美玉器著稱（十三行文化則為金屬器時代）。'
-          }
-        ]
-      },
-      {
-        kp_id: 'V-7A-HL-E1-U1-01',
-        subject: 'CIVICS',
-        chapter: '第一課 自我成長與性別平權',
-        kp_name: '生理性別、性別氣質與性別刻板印象',
-        summary: '「生理性別」是由染色體與生殖器官決定的先天差異；「性別氣質」是個人展現的陽剛或陰柔特質；「性別刻板印象」則是社會對男性或女性抱持的固定成見（例如認為男生不能哭、女生不適合唸理工）。',
-        tip: '口訣：天生構造是生理性別；社會貼的固定標籤叫做性別刻板印象。',
-        check: {
-          q: '「男孩子應該勇敢不准哭，女孩子應該文靜喜歡洋娃娃」這種想法屬於下列何者？',
-          options: ['生理性別差異', '性別刻板印象', '性別平等實踐', '先天遺傳特徵'],
-          answer: 1,
-          explain: '將特定性格或行為強制歸類給單一性別，屬於性別刻板印象。'
-        },
-        variants: [
-          {
-            q: '【變式 1】班上同學小宇（男生）很喜歡烹飪與縫紉，家政課表現優異，卻被嘲笑「像女生」。同學的嘲笑反映了哪種現象？',
-            options: ['尊重多元性別氣質', '性別刻板印象造成的偏見', '生理性別的必然限制', '落實性別平等教育'],
-            answer: 1,
-            explain: '認為男生不該喜歡烹飪縫紉，是受傳統性別刻板印象影響而對多元性別氣質產生偏見。'
-          },
-          {
-            q: '【變式 2】下列哪一項做法最有助於打破校園中的「性別刻板印象」？',
-            options: ['規定只有男生才能當體育股長', '鼓勵同學依興趣自由選擇社團，不受性別限制', '認為女生數學一定比男生弱', '要求所有女生都必須留長髮'],
-            answer: 1,
-            explain: '依個人興趣與能力發展、不受性別框架限制，才是破除刻板印象與落實性別平權的做法。'
-          }
-        ]
+    let KNOWLEDGE_POINTS = [];
+
+    async function loadKnowledgePoints() {
+      const res = await fetch('./questions.json', { cache: 'no-store' });
+      if (!res.ok) {
+        throw new Error('無法載入 questions.json（狀態碼 ' + res.status + '）');
       }
-    ];
+      const data = await res.json();
+      if (!Array.isArray(data) || data.length === 0) {
+        throw new Error('questions.json 內容為空或格式不正確');
+      }
+      KNOWLEDGE_POINTS = data;
+      populateKpDropdown();
+      updateStats();
+    }
 
     const DEFAULT_PREVIEWS = ['M-7A-KH-E1-U1-04'];
     const DEFAULT_MISTAKES = [
@@ -1077,6 +894,7 @@
       setSyncBadge('', '連線同步中...');
       showCloudError('');
       try {
+        await loadKnowledgePoints();
         const [prevRes, misRes] = await Promise.all([
           sb.from('preview_progress').select('*'),
           sb.from('mistake_records').select('*')
@@ -1085,7 +903,6 @@
         if (prevRes.error) throw prevRes.error;
         if (misRes.error) throw misRes.error;
 
-        // 若雲端資料表目前完全是空的，自動寫入預設範例方便立即操作
         if (prevRes.data.length === 0 && misRes.data.length === 0) {
           await seedDefaultData();
           return;
@@ -1112,7 +929,7 @@
       } catch (err) {
         console.error(err);
         setSyncBadge('err', '⚠️ 雲端連線異常');
-        showCloudError('無法讀取 Supabase 資料表（' + (err.message || '連線錯誤') + '）。請確認已在 SQL Editor 執行建表指令。');
+        showCloudError('無法讀取雲端或題庫資料（' + (err.message || '連線錯誤') + '）。請確認 GitHub 根目錄已有 questions.json 且 Supabase 資料表與權限已設定。');
         renderAll();
       }
     }
@@ -1183,7 +1000,7 @@
     function populateKpDropdown() {
       const sel = document.getElementById('form-kp-id');
       sel.innerHTML = KNOWLEDGE_POINTS.map(kp => {
-        const meta = SUBJECT_META[kp.subject];
+        const meta = SUBJECT_META[kp.subject] || { label: kp.subject, publisher: '' };
         return `<option value="${kp.kp_id}">[${meta.label}・${meta.publisher}] ${kp.chapter} - ${kp.kp_name}</option>`;
       }).join('');
     }
@@ -1193,7 +1010,7 @@
       const filtered = KNOWLEDGE_POINTS.filter(kp => currentSubject === 'ALL' || kp.subject === currentSubject);
 
       container.innerHTML = filtered.map(kp => {
-        const meta = SUBJECT_META[kp.subject];
+        const meta = SUBJECT_META[kp.subject] || { label: kp.subject, publisher: '' };
         const done = state.completedPreviews.includes(kp.kp_id);
         return `
           <div class="card ${done ? 'done' : ''}">
@@ -1320,7 +1137,9 @@
 
       container.innerHTML = filtered.map(m => {
         const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === m.kp_id);
-        const meta = SUBJECT_META[kp.subject];
+        const subj = kp ? kp.subject : 'MATH';
+        const meta = SUBJECT_META[subj] || { label: subj, publisher: '' };
+        const kpTitle = kp ? `${kp.chapter}｜${kp.kp_name}` : m.kp_id;
         return `
           <div class="card item-row">
             <div style="min-width:0;flex:1;">
@@ -1329,7 +1148,7 @@
                 <span class="subj-tag">${meta.label}（${meta.publisher}）</span>
                 <span class="chapter-text">${m.quiz_title}（${m.created_at}）</span>
               </div>
-              <div class="check-q">${kp.chapter}｜${kp.kp_name}</div>
+              <div class="check-q">${kpTitle}</div>
               <div class="summary-text" style="margin-bottom:4px;">錯題紀錄：${m.question_text}</div>
               <div class="chapter-text">
                 錯因：<strong>${m.error_reason}</strong>
@@ -1361,7 +1180,9 @@
 
       container.innerHTML = filtered.map(m => {
         const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === m.kp_id);
-        const meta = SUBJECT_META[kp.subject];
+        const subj = kp ? kp.subject : 'MATH';
+        const meta = SUBJECT_META[subj] || { label: subj, publisher: '' };
+        const kpTitle = kp ? `${kp.chapter}｜${kp.kp_name}` : m.kp_id;
         const btnClass = m.status === 'MASTERED' ? 'btn-green' : 'btn-dark';
         const btnText = m.status === 'MASTERED' ? '再次複習鞏固' : '開始變式題特訓';
         return `
@@ -1372,7 +1193,7 @@
                 <span class="subj-tag">${meta.label}（${meta.publisher}）</span>
                 <span class="chapter-text">變式題連對進度：<strong>${m.streak} / 2</strong></span>
               </div>
-              <h3 class="kp-title" style="margin-top:2px;margin-bottom:4px;">${kp.chapter}｜${kp.kp_name}</h3>
+              <h3 class="kp-title" style="margin-top:2px;margin-bottom:4px;">${kpTitle}</h3>
               <p class="summary-text" style="margin-bottom:0;font-size:13px;">原錯題（${m.quiz_title}）：${m.question_text}</p>
             </div>
             <div>
@@ -1399,7 +1220,8 @@
       const m = state.mistakes.find(item => item.id === activePracticeMistakeId);
       if (!m) return;
       const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === m.kp_id);
-      const meta = SUBJECT_META[kp.subject];
+      if (!kp || !kp.variants || kp.variants.length === 0) return;
+      const meta = SUBJECT_META[kp.subject] || { label: kp.subject, publisher: '' };
       const variantIndex = m.streak % kp.variants.length;
       const variant = kp.variants[variantIndex];
 
@@ -1484,7 +1306,6 @@
       renderReviewList();
     }
 
-    populateKpDropdown();
     initCloudData();
   </script>
 </body>

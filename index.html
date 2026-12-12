@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>竹林中學國中部一年級（7A）｜個人化預習與段考弱點複習平台</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --red-bg: #fef2f2;
+      --red-bd: #fecaca;
+      --red-tx: #b91c1c;
+      --amber-bg: #fffbeb;
+      --amber-bd: #fde68a;
+      --amber-tx: #92400e;
+      --green-bg: #ecfdf5;
+      --green-bd: #a7f3d0;
+      --green-tx: #047857;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+
+    header.site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+    }
+
+    .header-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .badge-mvp {
+      display: inline-block;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 2px;
+    }
+
+    .site-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .site-subtitle {
+      display: none;
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .btn-reset {
+      flex-shrink: 0;
+      background: #ffffff;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .stats-strip {
+      background: #f1f5f9;
+      border-top: 1px solid var(--border);
+      padding: 8px 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .stat-box.red { border-color: var(--red-bd); }
+    .stat-box.amber { border-color: var(--amber-bd); }
+    .stat-box.green { border-color: var(--green-bd); }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .stat-box.red .stat-label { color: var(--red-tx); }
+    .stat-box.amber .stat-label { color: var(--amber-tx); }
+    .stat-box.green .stat-label { color: var(--green-tx); }
+
+    .stat-num {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .stat-box.red .stat-num { color: var(--red-tx); }
+    .stat-box.amber .stat-num { color: var(--amber-tx); }
+    .stat-box.green .stat-num { color: var(--green-tx); }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding-top: 4px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 10px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--blue-dark);
+      font-weight: 700;
+      border-bottom-color: var(--blue);
+      background: var(--blue-soft);
+      border-radius: 8px 8px 0 0;
+    }
+
+    main.page-main {
+      padding: 14px 0 36px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .filter-caption {
+      width: 100%;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .chip-btn {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .notice-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .notice-blue {
+      background: var(--blue-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+    }
+    .notice-amber {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      color: var(--amber-tx);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      min-width: 0;
+    }
+
+    .card.done {
+      border-color: var(--green-bd);
+    }
+
+    .card-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .subj-tag {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .kp-code {
+      font-size: 11px;
+      color: #94a3b8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .status-done {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green-tx);
+    }
+    .status-wait {
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .chapter-text {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kp-title {
+      margin: 2px 0 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .summary-text {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: #334155;
+    }
+
+    .tip-box {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      color: var(--amber-tx);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .check-area {
+      border-top: 1px solid #f1f5f9;
+      padding-top: 10px;
+    }
+
+    .check-q {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .opt-btn:hover {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+    }
+
+    .feedback-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .feedback-ok {
+      background: var(--green-bg);
+      border: 1px solid var(--green-bd);
+      color: var(--green-tx);
+    }
+    .feedback-warn {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      color: var(--amber-tx);
+    }
+    .feedback-err {
+      background: var(--red-bg);
+      border: 1px solid var(--red-bd);
+      color: var(--red-tx);
+    }
+
+    .form-title {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .form-desc {
+      margin: 0 0 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .field-control {
+      width: 100%;
+      max-width: 100%;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-dark {
+      width: 100%;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-green {
+      width: 100%;
+      background: #059669;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-red {
+      display: inline-block;
+      background: var(--red-bg);
+      color: var(--red-tx);
+      border: 1px solid var(--red-bd);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .pill-amber {
+      display: inline-block;
+      background: var(--amber-bg);
+      color: var(--amber-tx);
+      border: 1px solid var(--amber-bd);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .pill-green {
+      display: inline-block;
+      background: var(--green-bg);
+      color: var(--green-tx);
+      border: 1px solid var(--green-bd);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-subhead {
+      margin: 18px 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 互動練習視窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 50;
+    }
+
+    .modal-panel {
+      background: #ffffff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 24px;
+      line-height: 1;
+      color: #64748b;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .streak-bar {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-next {
+      background: var(--blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (min-width: 640px) {
+      .container { padding: 0 18px; }
+      .site-title { font-size: 20px; }
+      .site-subtitle { display: block; }
+      .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      .stat-box { flex-direction: column; align-items: center; text-align: center; padding: 10px; }
+      .stat-num { font-size: 20px; }
+      .tab-btn { font-size: 15px; padding: 12px 8px; }
+      .filter-caption { width: auto; margin-bottom: 0; margin-right: 4px; }
+      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .span-2 { grid-column: span 2; }
+      .btn-primary, .btn-dark, .btn-green { width: auto; }
+      .item-row { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="header-title-wrap">
+          <span class="badge-mvp">MVP 本機版</span>
+          <h1 class="site-title">竹林中學國中部一年級（7A）</h1>
+          <p class="site-subtitle">新北市永和區｜課前微預習 × 平時考錯題追蹤 × 段考弱點變式題特訓（全七科完整版）</p>
+        </div>
+        <button type="button" class="btn-reset" onclick="resetDemoData()">重置資料</button>
+      </div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">七上一段知識點</span>
+            <span id="stat-total-kp" class="stat-num">7</span>
+          </div>
+          <div class="stat-box red">
+            <span class="stat-label">🔴 紅燈待複習</span>
+            <span id="stat-red" class="stat-num">0</span>
+          </div>
+          <div class="stat-box amber">
+            <span class="stat-label">🟡 黃燈複習中</span>
+            <span id="stat-yellow" class="stat-num">0</span>
+          </div>
+          <div class="stat-box green">
+            <span class="stat-label">🟢 綠燈已精熟</span>
+            <span id="stat-green" class="stat-num">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <nav class="tabs-bar" aria-label="主功能分頁">
+        <button type="button" id="tab-btn-preview" class="tab-btn active" onclick="switchTab('preview')">1. 課前預習</button>
+        <button type="button" id="tab-btn-mistake" class="tab-btn" onclick="switchTab('mistake')">2. 錯題登記</button>
+        <button type="button" id="tab-btn-review" class="tab-btn" onclick="switchTab('review')">3. 弱點特訓</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <div id="subject-filter-bar" class="filter-row">
+        <span class="filter-caption">科目篩選：</span>
+        <button type="button" class="chip-btn active" data-sub="ALL" onclick="setSubjectFilter('ALL')">全部七科</button>
+        <button type="button" class="chip-btn" data-sub="MATH" onclick="setSubjectFilter('MATH')">數學（康軒）</button>
+        <button type="button" class="chip-btn" data-sub="BIO" onclick="setSubjectFilter('BIO')">生物（康軒）</button>
+        <button type="button" class="chip-btn" data-sub="CHINESE" onclick="setSubjectFilter('CHINESE')">國文（翰林）</button>
+        <button type="button" class="chip-btn" data-sub="ENGLISH" onclick="setSubjectFilter('ENGLISH')">英文（康軒）</button>
+        <button type="button" class="chip-btn" data-sub="GEO" onclick="setSubjectFilter('GEO')">地理（翰林）</button>
+        <button type="button" class="chip-btn" data-sub="HIST" onclick="setSubjectFilter('HIST')">歷史（翰林）</button>
+        <button type="button" class="chip-btn" data-sub="CIVICS" onclick="setSubjectFilter('CIVICS')">公民（翰林）</button>
+      </div>
+
+      <!-- 分頁 1：課前預習 -->
+      <section id="section-preview">
+        <div class="notice-box notice-blue">
+          <strong>使用方式：</strong>上課前花 3 分鐘閱讀核心觀念與記憶口訣，完成下方 1 題觀念小檢核，答對後系統會自動標記「已完成預習」。
+        </div>
+        <div id="preview-list" class="cards-grid"></div>
+      </section>
+
+      <!-- 分頁 2：平時考錯題登記 -->
+      <section id="section-mistake" class="hidden">
+        <div class="card">
+          <h2 class="form-title">登錄新的平時考／小考錯題</h2>
+          <p class="form-desc">考完試把錯的觀念記下來，系統會自動列為「🔴 紅燈待複習」，在段考前安排變式題特訓。</p>
+          <form id="mistake-form" class="form-grid" onsubmit="handleAddMistake(event)">
+            <div class="field-group">
+              <label class="field-label" for="form-kp-id">選擇對應知識點（七上一段）</label>
+              <select id="form-kp-id" class="field-control" required></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="form-quiz-title">考卷名稱</label>
+              <input id="form-quiz-title" type="text" class="field-control" required placeholder="例如：數學 1-1 黃卷小考" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="form-error-reason">主要錯因標籤</label>
+              <select id="form-error-reason" class="field-control" required>
+                <option value="觀念不清">觀念不清（定義／規則沒弄懂）</option>
+                <option value="計算粗心">計算粗心（正負號／移項漏寫）</option>
+                <option value="題意誤解">題意誤解（沒看清楚題目問什麼）</option>
+                <option value="專有名詞混淆">專有名詞／概念混淆</option>
+                <option value="單字文法錯誤">單字拼寫／文法句型錯誤</option>
+                <option value="圖表史料判讀失誤">圖表／地圖／史料判讀失誤</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="form-student-note">自己的訂正備忘（選填）</label>
+              <input id="form-student-note" type="text" class="field-control" placeholder="例如：忘記絕對值有正負兩個解" />
+            </div>
+            <div class="field-group span-2">
+              <label class="field-label" for="form-question-text">錯題題目摘要</label>
+              <textarea id="form-question-text" rows="2" class="field-control" required placeholder="簡單寫下當時錯的題目內容..."></textarea>
+            </div>
+            <div class="field-group span-2">
+              <button type="submit" class="btn-primary">＋ 加入段考弱點清單</button>
+            </div>
+          </form>
+        </div>
+
+        <h3 class="section-subhead">已登錄的平時考錯題紀錄</h3>
+        <div id="mistake-history-list" class="stack-list"></div>
+      </section>
+
+      <!-- 分頁 3：段考弱點特訓 -->
+      <section id="section-review" class="hidden">
+        <div class="notice-box notice-amber">
+          <strong>過關規則：</strong>針對平時考錯過的知識點，系統會抽取同觀念的「變式題」。<strong>連續答對 2 次</strong>即可從 🔴 紅燈／🟡 黃燈升級為 <strong>🟢 綠燈已精熟</strong>；若答錯則連對次數歸零重置。
+        </div>
+        <div id="review-list" class="stack-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 變式題特訓視窗 -->
+  <div id="practice-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <div>
+          <span id="modal-badge" class="subj-tag"></span>
+          <h3 id="modal-kp-title" class="kp-title" style="margin-top:6px;"></h3>
+        </div>
+        <button type="button" class="modal-close" onclick="closePracticeModal()" aria-label="關閉">&times;</button>
+      </div>
+
+      <div class="streak-bar">
+        <span>目前連對進度：<strong id="modal-streak">0 / 2 題</strong></span>
+        <span id="modal-variant-label">變式練習第 1 題</span>
+      </div>
+
+      <p id="modal-question" class="check-q"></p>
+      <div id="modal-options" class="opt-list"></div>
+      <div id="modal-feedback" class="feedback-box hidden"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closePracticeModal()">關閉</button>
+        <button type="button" id="modal-next-btn" class="btn-next hidden" onclick="nextVariantQuestion()">挑戰下一題變式題 →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUBJECT_META = {
+      MATH:    { label: '數學', publisher: '康軒版' },
+      BIO:     { label: '生物', publisher: '康軒版' },
+      CHINESE: { label: '國文', publisher: '翰林版' },
+      ENGLISH: { label: '英文', publisher: '康軒版' },
+      GEO:     { label: '地理', publisher: '翰林版' },
+      HIST:    { label: '歷史', publisher: '翰林版' },
+      CIVICS:  { label: '公民', publisher: '翰林版' }
+    };
+
+    const KNOWLEDGE_POINTS = [
+      {
+        kp_id: 'M-7A-KH-E1-U1-04',
+        subject: 'MATH',
+        chapter: '1-1 負數與數線',
+        kp_name: '絕對值的幾何意義與大小比較',
+        summary: '在數線上，一個數與原點（0）的距離稱為「絕對值」，記作 |a|。距離不會是負數，因此任何數的絕對值都 ≥ 0；負數的絕對值越大，在數線上越靠左，實際數值反而越小。',
+        tip: '口訣：絕對值看距離，永遠大於或等於 0；負數比大小，絕對值大的反而小。',
+        check: {
+          q: '若 |x| = 6，則 x 的值為何？',
+          options: ['只有 6', '只有 -6', '6 或 -6', '0'],
+          answer: 2,
+          explain: '數線上與原點距離為 6 的點有左右兩側，分別是 6 與 -6。'
+        },
+        variants: [
+          {
+            q: '【變式 1】請問絕對值小於 3 的整數共有多少個？',
+            options: ['2 個（1, 2）', '3 個（0, 1, 2）', '5 個（-2, -1, 0, 1, 2）', '6 個'],
+            answer: 2,
+            explain: '與原點距離小於 3 的整數包含正整數 1、2，負整數 -1、-2，以及原點 0，共 5 個。'
+          },
+          {
+            q: '【變式 2】比較甲 = -5、乙 = -8、丙 = |-8| 三數的大小關係，何者正確？',
+            options: ['乙 > 甲 > 丙', '丙 > 甲 > 乙', '丙 > 乙 > 甲', '甲 > 乙 > 丙'],
+            answer: 1,
+            explain: '丙 = |-8| = 8 為正數最大；負數比較中 -5 在 -8 右邊，故 8 > -5 > -8，即 丙 > 甲 > 乙。'
+          }
+        ]
+      },
+      {
+        kp_id: 'B-7A-KH-E1-U1-02',
+        subject: 'BIO',
+        chapter: '1-1 細胞的發現與構造',
+        kp_name: '動植物細胞構造與葉綠體分布',
+        summary: '動、植物細胞都有細胞膜、細胞質與細胞核；植物細胞多了「細胞壁」（維持固定形狀）與「葉綠體」（行光合作用）。但並非所有植物細胞都有葉綠體，不照光的部位（如洋蔥表皮）通常沒有葉綠體。',
+        tip: '口訣：細胞壁撐形狀，葉綠體行光合；照不到光的植物表皮細胞沒有葉綠體。',
+        check: {
+          q: '下列哪一種細胞通常不具有葉綠體？',
+          options: ['水蘊草葉片細胞', '葉片保衛細胞', '洋蔥表皮細胞', '綠色藻類細胞'],
+          answer: 2,
+          explain: '洋蔥鱗葉位於地下不見光，其表皮細胞具有細胞壁但沒有葉綠體。'
+        },
+        variants: [
+          {
+            q: '【變式 1】用顯微鏡觀察人類口腔皮膜細胞與水蘊草葉片細胞，兩者「共同具有」的構造為何？',
+            options: ['細胞壁', '葉綠體', '細胞核', '大型中央液泡'],
+            answer: 2,
+            explain: '動物與植物細胞皆為真核細胞，共同具有細胞膜、細胞質與細胞核。'
+          },
+          {
+            q: '【變式 2】小華在顯微鏡下看到某細胞具有「細胞壁」，但完全找不到「葉綠體」，這個細胞最可能是下列何者？',
+            options: ['人類紅血球', '洋蔥鱗葉表皮細胞', '青蛙表皮細胞', '變形蟲'],
+            answer: 1,
+            explain: '動物與原生動物沒有細胞壁；洋蔥表皮細胞屬於植物細胞有細胞壁，但無葉綠體。'
+          }
+        ]
+      },
+      {
+        kp_id: 'C-7A-HL-E1-U1-01',
+        subject: 'CHINESE',
+        chapter: '第一課 夏夜',
+        kp_name: '擬人修辭與自然寫景判讀',
+        summary: '「擬人法」是把非人的事物（如昆蟲、星星、風、夜晚）當作人來描寫，賦予人類的動作、情感或語言。判斷時先抓主詞是否非人，再看動詞是否為人類專屬行為，避免將純粹自然現象誤判為擬人。',
+        tip: '口訣：先看主詞非人類，再看動作像不像人；單純風吹草動不算擬人。',
+        check: {
+          q: '下列哪一句最可能「未使用」擬人修辭？',
+          options: ['螢火蟲提著燈籠在草叢間散步', '夏夜的微風輕輕拂過臉龐', '蟬兒在樹梢唱著夏天的歌', '星星在夜空對著我們眨眼'],
+          answer: 1,
+          explain: '「微風輕輕拂過臉龐」屬於自然現象與觸覺描寫，並未賦予風人類的行為或情感。'
+        },
+        variants: [
+          {
+            q: '【變式 1】「夜幕低垂，月亮悄悄地爬上了山頭，溫柔地看著熟睡的大地。」這段文字主要運用了哪種修辭？',
+            options: ['譬喻法', '擬人法', '誇飾法', '設問法'],
+            answer: 1,
+            explain: '「悄悄地爬上」、「溫柔地看著」皆將月亮賦予人類的動作與神態，屬於擬人法。'
+          },
+          {
+            q: '【變式 2】下列詩句中，何者與「風兒在樹葉間捉迷藏」使用相同的修辭技巧？',
+            options: ['彎彎的月亮像一條小船', '雨點在屋頂上快樂地跳舞', '教室裡安靜得連針掉下來都聽得見', '山高水長，情誼永存'],
+            answer: 1,
+            explain: '「快樂地跳舞」與題幹的「捉迷藏」皆把自然現象擬人化；「像一條小船」則是譬喻法。'
+          }
+        ]
+      },
+      {
+        kp_id: 'E-7A-KH-E1-U1-01',
+        subject: 'ENGLISH',
+        chapter: 'Lesson 1',
+        kp_name: '不規則名詞複數與 be 動詞一致',
+        summary: '英語可數名詞變複數時，除一般加 -s / -es 外，部分常見名詞為不規則變化，例如 child → children、man → men、woman → women。當主詞為複數時，be 動詞需搭配使用 are。',
+        tip: '口訣：child 變 children 不加 s；複數主詞記得配 are。',
+        check: {
+          q: 'There are two ______ in the park. 空格最適合填入何者？',
+          options: ['child', 'childs', 'children', 'childrens'],
+          answer: 2,
+          explain: 'child 的複數為不規則變化 children，字尾不需要再加 s。'
+        },
+        variants: [
+          {
+            q: '【變式 1】Those ______ over there ______ my English teachers.',
+            options: ['woman; is', 'women; is', 'women; are', 'womans; are'],
+            answer: 2,
+            explain: 'Those 後接複數名詞 women，且複數主詞需搭配複數 be 動詞 are。'
+          },
+          {
+            q: '【變式 2】選出文法完全正確的句子：',
+            options: ['The three mans are tall.', 'Two children is playing there.', 'These men are from Taiwan.', 'My uncle has two childs.'],
+            answer: 2,
+            explain: 'man 的複數為 men，搭配複數動詞 are，故 These men are from Taiwan. 正確。'
+          }
+        ]
+      },
+      {
+        kp_id: 'G-7A-HL-E1-U1-01',
+        subject: 'GEO',
+        chapter: '第一章 位置與地圖',
+        kp_name: '經緯度判讀與東西南北半球劃分',
+        summary: '赤道（0°緯線）將地球分為南、北半球，越往北緯度越大為北緯（N）；本初經線（0°經線）往東遞增為東經（E），往西遞增為西經（W）。台灣約位於東經 120°～122°、北緯 22°～25°。',
+        tip: '口訣：橫緯豎經；往北變大是北半球，往東變大是東半球。',
+        check: {
+          q: '某地經緯度為（121°E, 25°N），請問該地位於哪兩個半球？',
+          options: ['東半球、北半球', '西半球、北半球', '東半球、南半球', '西半球、南半球'],
+          answer: 0,
+          explain: 'E 代表東經（東半球），N 代表北緯（北半球）。'
+        },
+        variants: [
+          {
+            q: '【變式 1】在地圖上觀察經線度數，若發現越往「左邊（西方）」度數越來越大，代表該區域位於哪裡？',
+            options: ['東半球', '西半球', '北半球', '南半球'],
+            answer: 1,
+            explain: '從本初經線（0°）向西遞增至 180° 為西經，屬於西半球。'
+          },
+          {
+            q: '【變式 2】甲地（30°N, 110°E）與乙地（15°S, 110°E）相比，兩地具有下列哪項共同特徵？',
+            options: ['都在北半球', '都在南半球', '都在東半球', '緯度相同'],
+            answer: 2,
+            explain: '兩地經度皆為 110°E，因此皆位於東半球，但一在北半球、一在南半球。'
+          }
+        ]
+      },
+      {
+        kp_id: 'H-7A-HL-E1-U1-01',
+        subject: 'HIST',
+        chapter: '第一篇 史前台灣與原住民族',
+        kp_name: '舊石器與新石器時代文化特徵比較',
+        summary: '台灣舊石器時代代表為「長濱文化」，特徵是打製石器、已知用火、採集漁獵；新石器時代（如大坌坑、圓山、卑南文化）則出現「磨製石器」、「燒製陶器」與農業定居生活，卑南文化更以精美玉器與石板棺聞名。',
+        tip: '口訣：舊石器「打石用火無陶器」；新石器「磨石燒陶開始種田」。',
+        check: {
+          q: '考古學家在某遺址發現大量「燒製陶器」與「磨製石器」，此遺址最可能屬於哪個時代？',
+          options: ['舊石器時代', '新石器時代', '金屬器時代', '荷西時期'],
+          answer: 1,
+          explain: '磨製石器與燒製陶器是新石器時代的重要指標。'
+        },
+        variants: [
+          {
+            q: '【變式 1】台東「長濱文化」先民的生活方式，下列敘述何者正確？',
+            options: ['已經會製作精美玉器陪葬', '懂得燒製繩紋陶器儲存食物', '使用敲打而成的石器並已知用火', '已發展出成熟的稻作農業'],
+            answer: 2,
+            explain: '長濱文化屬於舊石器時代，以打製石器、採集漁獵與已知用火為主要特徵。'
+          },
+          {
+            q: '【變式 2】若博物館展出「石板棺」與「人獸形玉玦」等史前文物，這最可能出土自哪一處新石器時代遺址？',
+            options: ['台東長濱文化', '台東卑南文化', '新北十三行文化', '苗栗網形文化'],
+            answer: 1,
+            explain: '台東卑南文化屬於新石器時代晚期，以石板棺墓葬與精美玉器著稱（十三行文化則為金屬器時代）。'
+          }
+        ]
+      },
+      {
+        kp_id: 'V-7A-HL-E1-U1-01',
+        subject: 'CIVICS',
+        chapter: '第一課 自我成長與性別平權',
+        kp_name: '生理性別、性別氣質與性別刻板印象',
+        summary: '「生理性別」是由染色體與生殖器官決定的先天差異；「性別氣質」是個人展現的陽剛或陰柔特質；「性別刻板印象」則是社會對男性或女性抱持的固定成見（例如認為男生不能哭、女生不適合唸理工）。',
+        tip: '口訣：天生構造是生理性別；社會貼的固定標籤叫做性別刻板印象。',
+        check: {
+          q: '「男孩子應該勇敢不准哭，女孩子應該文靜喜歡洋娃娃」這種想法屬於下列何者？',
+          options: ['生理性別差異', '性別刻板印象', '性別平等實踐', '先天遺傳特徵'],
+          answer: 1,
+          explain: '將特定性格或行為強制歸類給單一性別，屬於性別刻板印象。'
+        },
+        variants: [
+          {
+            q: '【變式 1】班上同學小宇（男生）很喜歡烹飪與縫紉，家政課表現優異，卻被嘲笑「像女生」。同學的嘲笑反映了哪種現象？',
+            options: ['尊重多元性別氣質', '性別刻板印象造成的偏見', '生理性別的必然限制', '落實性別平等教育'],
+            answer: 1,
+            explain: '認為男生不該喜歡烹飪縫紉，是受傳統性別刻板印象影響而對多元性別氣質產生偏見。'
+          },
+          {
+            q: '【變式 2】下列哪一項做法最有助於打破校園中的「性別刻板印象」？',
+            options: ['規定只有男生才能當體育股長', '鼓勵同學依興趣自由選擇社團，不受性別限制', '認為女生數學一定比男生弱', '要求所有女生都必須留長髮'],
+            answer: 1,
+            explain: '依個人興趣與能力發展、不受性別框架限制，才是破除刻板印象與落實性別平權的做法。'
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'chulin_7a_platform_v3';
+
+    const DEFAULT_STATE = {
+      completedPreviews: ['M-7A-KH-E1-U1-04'],
+      mistakes: [
+        {
+          id: 'm-init-1',
+          kp_id: 'M-7A-KH-E1-U1-04',
+          quiz_title: '數學 1-1 隨堂小考',
+          question_text: '若 |x| = 6，求 x 的值，我只寫了 6 漏掉 -6。',
+          error_reason: '觀念不清',
+          student_note: '距離原點 6 單位有左右兩邊！',
+          status: 'PENDING',
+          streak: 0,
+          created_at: '2026-09-18'
+        },
+        {
+          id: 'm-init-2',
+          kp_id: 'G-7A-HL-E1-U1-01',
+          quiz_title: '地理第一章平時測驗',
+          question_text: '看到度數往左變大誤判成東經。',
+          error_reason: '圖表史料判讀失誤',
+          student_note: '往右變大才是東經（E），往左變大是西經（W）。',
+          status: 'REVIEWING',
+          streak: 1,
+          created_at: '2026-09-20'
+        },
+        {
+          id: 'm-init-3',
+          kp_id: 'H-7A-HL-E1-U1-01',
+          quiz_title: '歷史第一篇小考',
+          question_text: '把長濱文化誤選成已經會燒製陶器。',
+          error_reason: '專有名詞混淆',
+          student_note: '長濱文化是舊石器時代，還不會燒陶器！',
+          status: 'PENDING',
+          streak: 0,
+          created_at: '2026-09-21'
+        }
+      ]
+    };
+
+    let state = loadState();
+    let currentSubject = 'ALL';
+    let activePracticeMistakeId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateStats();
+    }
+
+    function resetDemoData() {
+      if (!confirm('確定要將預習勾選與錯題進度重置為預設範例嗎？')) return;
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderAll();
+    }
+
+    function updateStats() {
+      document.getElementById('stat-total-kp').textContent = KNOWLEDGE_POINTS.length;
+      document.getElementById('stat-red').textContent = state.mistakes.filter(m => m.status === 'PENDING').length;
+      document.getElementById('stat-yellow').textContent = state.mistakes.filter(m => m.status === 'REVIEWING').length;
+      document.getElementById('stat-green').textContent = state.mistakes.filter(m => m.status === 'MASTERED').length;
+    }
+
+    function switchTab(tab) {
+      ['preview', 'mistake', 'review'].forEach(t => {
+        document.getElementById('section-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('tab-btn-' + t).classList.toggle('active', t === tab);
+      });
+    }
+
+    function setSubjectFilter(sub) {
+      currentSubject = sub;
+      document.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sub === sub);
+      });
+      renderAll();
+    }
+
+    function populateKpDropdown() {
+      const sel = document.getElementById('form-kp-id');
+      sel.innerHTML = KNOWLEDGE_POINTS.map(kp => {
+        const meta = SUBJECT_META[kp.subject];
+        return `<option value="${kp.kp_id}">[${meta.label}・${meta.publisher}] ${kp.chapter} - ${kp.kp_name}</option>`;
+      }).join('');
+    }
+
+    function renderPreviews() {
+      const container = document.getElementById('preview-list');
+      const filtered = KNOWLEDGE_POINTS.filter(kp => currentSubject === 'ALL' || kp.subject === currentSubject);
+
+      container.innerHTML = filtered.map(kp => {
+        const meta = SUBJECT_META[kp.subject];
+        const done = state.completedPreviews.includes(kp.kp_id);
+        return `
+          <div class="card ${done ? 'done' : ''}">
+            <div class="card-meta-top">
+              <div>
+                <span class="subj-tag">${meta.label}（${meta.publisher}）</span>
+                <span class="kp-code">${kp.kp_id}</span>
+              </div>
+              <span class="${done ? 'status-done' : 'status-wait'}">${done ? '✅ 已預習' : '⏳ 待預習'}</span>
+            </div>
+            <div class="chapter-text">${kp.chapter}</div>
+            <h3 class="kp-title">${kp.kp_name}</h3>
+            <p class="summary-text">${kp.summary}</p>
+            <div class="tip-box">💡 ${kp.tip}</div>
+
+            <div class="check-area">
+              <div class="check-q">📝 預習觀念小檢核：${kp.check.q}</div>
+              <div class="opt-list">
+                ${kp.check.options.map((opt, idx) => `
+                  <button type="button" class="opt-btn" onclick="answerPreviewCheck('${kp.kp_id}', ${idx})">
+                    ${String.fromCharCode(65 + idx)}. ${opt}
+                  </button>
+                `).join('')}
+              </div>
+              <div id="check-fb-${kp.kp_id}" class="feedback-box hidden"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function answerPreviewCheck(kpId, chosenIdx) {
+      const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === kpId);
+      const fb = document.getElementById('check-fb-' + kpId);
+      const isCorrect = chosenIdx === kp.check.answer;
+
+      fb.classList.remove('hidden', 'feedback-ok', 'feedback-err');
+      if (isCorrect) {
+        fb.classList.add('feedback-ok');
+        fb.innerHTML = `<strong>🎉 答對了！</strong> ${kp.check.explain}`;
+        if (!state.completedPreviews.includes(kpId)) {
+          state.completedPreviews.push(kpId);
+          saveState();
+          setTimeout(() => renderPreviews(), 700);
+        }
+      } else {
+        fb.classList.add('feedback-err');
+        fb.innerHTML = `<strong>再想一下喔！</strong> ${kp.check.explain}`;
+      }
+    }
+
+    function handleAddMistake(e) {
+      e.preventDefault();
+      const kpId = document.getElementById('form-kp-id').value;
+      const quizTitle = document.getElementById('form-quiz-title').value.trim();
+      const errorReason = document.getElementById('form-error-reason').value;
+      const studentNote = document.getElementById('form-student-note').value.trim();
+      const questionText = document.getElementById('form-question-text').value.trim();
+
+      state.mistakes.unshift({
+        id: 'm-' + Date.now(),
+        kp_id: kpId,
+        quiz_title: quizTitle,
+        question_text: questionText,
+        error_reason: errorReason,
+        student_note: studentNote,
+        status: 'PENDING',
+        streak: 0,
+        created_at: new Date().toISOString().slice(0, 10)
+      });
+
+      saveState();
+      e.target.reset();
+      renderMistakeHistory();
+      renderReviewList();
+      alert('已成功加入弱點清單！可切換到「3. 弱點特訓」進行變式題練習。');
+    }
+
+    function getStatusPill(status) {
+      if (status === 'PENDING') return '<span class="pill-red">🔴 紅燈待複習</span>';
+      if (status === 'REVIEWING') return '<span class="pill-amber">🟡 黃燈複習中</span>';
+      return '<span class="pill-green">🟢 綠燈已精熟</span>';
+    }
+
+    function renderMistakeHistory() {
+      const container = document.getElementById('mistake-history-list');
+      const filtered = state.mistakes.filter(m => {
+        const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === m.kp_id);
+        return currentSubject === 'ALL' || (kp && kp.subject === currentSubject);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="card" style="text-align:center;color:#64748b;font-size:13px;">目前此篩選條件下尚無錯題紀錄。</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(m => {
+        const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === m.kp_id);
+        const meta = SUBJECT_META[kp.subject];
+        return `
+          <div class="card item-row">
+            <div style="min-width:0;flex:1;">
+              <div class="card-meta-top">
+                ${getStatusPill(m.status)}
+                <span class="subj-tag">${meta.label}（${meta.publisher}）</span>
+                <span class="chapter-text">${m.quiz_title}（${m.created_at}）</span>
+              </div>
+              <div class="check-q">${kp.chapter}｜${kp.kp_name}</div>
+              <div class="summary-text" style="margin-bottom:4px;">錯題紀錄：${m.question_text}</div>
+              <div class="chapter-text">
+                錯因：<strong>${m.error_reason}</strong>
+                ${m.student_note ? ` ｜ 備忘：<span style="color:#1d4ed8;">${m.student_note}</span>` : ''}
+              </div>
+            </div>
+            <div>
+              <button type="button" class="btn-dark" onclick="openPracticeModal('${m.id}')">立即特訓變式題</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderReviewList() {
+      const container = document.getElementById('review-list');
+      const priority = { PENDING: 1, REVIEWING: 2, MASTERED: 3 };
+      const filtered = state.mistakes
+        .filter(m => {
+          const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === m.kp_id);
+          return currentSubject === 'ALL' || (kp && kp.subject === currentSubject);
+        })
+        .sort((a, b) => priority[a.status] - priority[b.status]);
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="card" style="text-align:center;color:#64748b;font-size:13px;">目前此科目沒有待複習的弱點項目！</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(m => {
+        const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === m.kp_id);
+        const meta = SUBJECT_META[kp.subject];
+        const btnClass = m.status === 'MASTERED' ? 'btn-green' : 'btn-dark';
+        const btnText = m.status === 'MASTERED' ? '再次複習鞏固' : '開始變式題特訓';
+        return `
+          <div class="card item-row">
+            <div style="min-width:0;flex:1;">
+              <div class="card-meta-top">
+                ${getStatusPill(m.status)}
+                <span class="subj-tag">${meta.label}（${meta.publisher}）</span>
+                <span class="chapter-text">變式題連對進度：<strong>${m.streak} / 2</strong></span>
+              </div>
+              <h3 class="kp-title" style="margin-top:2px;margin-bottom:4px;">${kp.chapter}｜${kp.kp_name}</h3>
+              <p class="summary-text" style="margin-bottom:0;font-size:13px;">原錯題（${m.quiz_title}）：${m.question_text}</p>
+            </div>
+            <div>
+              <button type="button" class="${btnClass}" onclick="openPracticeModal('${m.id}')">${btnText}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPracticeModal(mistakeId) {
+      activePracticeMistakeId = mistakeId;
+      renderPracticeModal();
+      document.getElementById('practice-modal').classList.remove('hidden');
+    }
+
+    function closePracticeModal() {
+      document.getElementById('practice-modal').classList.add('hidden');
+      activePracticeMistakeId = null;
+      renderAll();
+    }
+
+    function renderPracticeModal() {
+      const m = state.mistakes.find(item => item.id === activePracticeMistakeId);
+      if (!m) return;
+      const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === m.kp_id);
+      const meta = SUBJECT_META[kp.subject];
+      const variantIndex = m.streak % kp.variants.length;
+      const variant = kp.variants[variantIndex];
+
+      document.getElementById('modal-badge').textContent = `${meta.label}（${meta.publisher}）・${kp.chapter}`;
+      document.getElementById('modal-kp-title').textContent = kp.kp_name;
+      document.getElementById('modal-streak').textContent = `${m.streak} / 2 題`;
+      document.getElementById('modal-variant-label').textContent = `變式練習第 ${variantIndex + 1} 題`;
+      document.getElementById('modal-question').textContent = variant.q;
+
+      const fb = document.getElementById('modal-feedback');
+      fb.classList.add('hidden');
+      document.getElementById('modal-next-btn').classList.add('hidden');
+
+      document.getElementById('modal-options').innerHTML = variant.options.map((opt, idx) => `
+        <button type="button" class="opt-btn" onclick="submitVariantAnswer(${idx})">
+          ${String.fromCharCode(65 + idx)}. ${opt}
+        </button>
+      `).join('');
+    }
+
+    function submitVariantAnswer(chosenIdx) {
+      const m = state.mistakes.find(item => item.id === activePracticeMistakeId);
+      const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === m.kp_id);
+      const variantIndex = m.streak % kp.variants.length;
+      const variant = kp.variants[variantIndex];
+      const isCorrect = chosenIdx === variant.answer;
+
+      const fb = document.getElementById('modal-feedback');
+      const nextBtn = document.getElementById('modal-next-btn');
+      fb.classList.remove('hidden', 'feedback-ok', 'feedback-warn', 'feedback-err');
+
+      if (isCorrect) {
+        m.streak += 1;
+        if (m.streak >= 2) {
+          m.status = 'MASTERED';
+          fb.classList.add('feedback-ok');
+          fb.innerHTML = `<strong>🎉 恭喜過關！連續答對 2 題，已轉為「🟢 綠燈已精熟」！</strong><br><span style="font-size:12px;">${variant.explain}</span>`;
+          nextBtn.classList.add('hidden');
+        } else {
+          m.status = 'REVIEWING';
+          fb.classList.add('feedback-warn');
+          fb.innerHTML = `<strong>✅ 答對第 1 題！狀態升級為「🟡 黃燈複習中」，再對 1 題即可轉綠燈！</strong><br><span style="font-size:12px;">${variant.explain}</span>`;
+          nextBtn.classList.remove('hidden');
+        }
+      } else {
+        m.streak = 0;
+        m.status = 'PENDING';
+        fb.classList.add('feedback-err');
+        fb.innerHTML = `<strong>❌ 答錯了，連對次數歸零重置為「🔴 紅燈待複習」。</strong><br><span style="font-size:12px;">解析：${variant.explain}</span>`;
+        nextBtn.classList.remove('hidden');
+      }
+
+      saveState();
+      document.getElementById('modal-streak').textContent = `${m.streak} / 2 題`;
+    }
+
+    function nextVariantQuestion() {
+      renderPracticeModal();
+    }
+
+    function renderAll() {
+      updateStats();
+      renderPreviews();
+      renderMistakeHistory();
+      renderReviewList();
+    }
+
+    populateKpDropdown();
+    renderAll();
+  </script>
+</body>
+</html>

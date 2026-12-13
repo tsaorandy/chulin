@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>竹林中學國中部一年級（7A）｜個人化預習與段考弱點複習平台</title>
+  <title>竹林中學國中部｜個人化預習與段考弱點複習平台</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -15,6 +15,8 @@
       --blue: #2563eb;
       --blue-dark: #1d4ed8;
       --blue-soft: #eff6ff;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
       --red-bg: #fef2f2;
       --red-bd: #fecaca;
       --red-tx: #b91c1c;
@@ -215,12 +217,22 @@
       padding: 14px 0 36px;
     }
 
+    .filter-panel {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
     .filter-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      margin-bottom: 14px;
     }
 
     .filter-caption {
@@ -236,7 +248,7 @@
       color: #334155;
       border: 1px solid #cbd5e1;
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 5px 11px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -246,6 +258,18 @@
       background: var(--blue);
       color: #ffffff;
       border-color: var(--blue);
+    }
+
+    .chip-btn.term-active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .chip-btn.stage-active {
+      background: var(--indigo);
+      color: #ffffff;
+      border-color: var(--indigo);
     }
 
     .notice-box {
@@ -305,6 +329,17 @@
       font-size: 12px;
       font-weight: 700;
       padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .stage-tag {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
       border-radius: 999px;
     }
 
@@ -651,10 +686,10 @@
       <div class="header-top">
         <div class="header-title-wrap">
           <div class="badge-row">
-            <span class="badge-mvp">Supabase 雲端版</span>
+            <span class="badge-mvp">六學期分檔架構</span>
             <span id="sync-status-badge" class="sync-badge">連線同步中...</span>
           </div>
-          <h1 class="site-title">竹林中學國中部一年級（7A）</h1>
+          <h1 id="header-main-title" class="site-title">竹林中學國中部（七上 7A）</h1>
           <p class="site-subtitle">新北市永和區｜課前微預習 × 平時考錯題追蹤 × 段考弱點變式題特訓（全七科雲端同步）</p>
         </div>
         <button type="button" class="btn-reset" onclick="resetDemoData()">重置雲端範例</button>
@@ -665,7 +700,7 @@
       <div class="container">
         <div class="stats-grid">
           <div class="stat-box">
-            <span class="stat-label">七上一段知識點</span>
+            <span id="stat-kp-label" class="stat-label">本學期知識點</span>
             <span id="stat-total-kp" class="stat-num">0</span>
           </div>
           <div class="stat-box red">
@@ -697,22 +732,43 @@
     <div class="container">
       <div id="cloud-error-banner" class="notice-box notice-red hidden"></div>
 
-      <div id="subject-filter-bar" class="filter-row">
-        <span class="filter-caption">科目篩選：</span>
-        <button type="button" class="chip-btn active" data-sub="ALL" onclick="setSubjectFilter('ALL')">全部七科</button>
-        <button type="button" class="chip-btn" data-sub="MATH" onclick="setSubjectFilter('MATH')">數學（康軒）</button>
-        <button type="button" class="chip-btn" data-sub="BIO" onclick="setSubjectFilter('BIO')">生物（康軒）</button>
-        <button type="button" class="chip-btn" data-sub="CHINESE" onclick="setSubjectFilter('CHINESE')">國文（翰林）</button>
-        <button type="button" class="chip-btn" data-sub="ENGLISH" onclick="setSubjectFilter('ENGLISH')">英文（康軒）</button>
-        <button type="button" class="chip-btn" data-sub="GEO" onclick="setSubjectFilter('GEO')">地理（翰林）</button>
-        <button type="button" class="chip-btn" data-sub="HIST" onclick="setSubjectFilter('HIST')">歷史（翰林）</button>
-        <button type="button" class="chip-btn" data-sub="CIVICS" onclick="setSubjectFilter('CIVICS')">公民（翰林）</button>
+      <!-- 三層篩選控制列：學期（對應六個 JSON 檔）× 段考階段 × 科目 -->
+      <div class="filter-panel">
+        <div class="filter-row" id="term-filter-bar">
+          <span class="filter-caption">學期題庫檔：</span>
+          <button type="button" class="chip-btn term-active" data-term="7A" onclick="setTermFilter('7A')">七上 (7A)</button>
+          <button type="button" class="chip-btn" data-term="7B" onclick="setTermFilter('7B')">七下 (7B)</button>
+          <button type="button" class="chip-btn" data-term="8A" onclick="setTermFilter('8A')">八上 (8A)</button>
+          <button type="button" class="chip-btn" data-term="8B" onclick="setTermFilter('8B')">八下 (8B)</button>
+          <button type="button" class="chip-btn" data-term="9A" onclick="setTermFilter('9A')">九上 (9A)</button>
+          <button type="button" class="chip-btn" data-term="9B" onclick="setTermFilter('9B')">九下 (9B)</button>
+        </div>
+
+        <div class="filter-row" id="stage-filter-bar">
+          <span class="filter-caption">段考範圍：</span>
+          <button type="button" class="chip-btn stage-active" data-stage="ALL" onclick="setStageFilter('ALL')">全學期</button>
+          <button type="button" class="chip-btn" data-stage="U1" onclick="setStageFilter('U1')">一段 (U1)</button>
+          <button type="button" class="chip-btn" data-stage="U2" onclick="setStageFilter('U2')">二段 (U2)</button>
+          <button type="button" class="chip-btn" data-stage="U3" onclick="setStageFilter('U3')">三段 (U3)</button>
+        </div>
+
+        <div class="filter-row" id="subject-filter-bar">
+          <span class="filter-caption">科目篩選：</span>
+          <button type="button" class="chip-btn active" data-sub="ALL" onclick="setSubjectFilter('ALL')">全部七科</button>
+          <button type="button" class="chip-btn" data-sub="MATH" onclick="setSubjectFilter('MATH')">數學（康軒）</button>
+          <button type="button" class="chip-btn" data-sub="BIO" onclick="setSubjectFilter('BIO')">生物（康軒）</button>
+          <button type="button" class="chip-btn" data-sub="CHINESE" onclick="setSubjectFilter('CHINESE')">國文（翰林）</button>
+          <button type="button" class="chip-btn" data-sub="ENGLISH" onclick="setSubjectFilter('ENGLISH')">英文（康軒）</button>
+          <button type="button" class="chip-btn" data-sub="GEO" onclick="setSubjectFilter('GEO')">地理（翰林）</button>
+          <button type="button" class="chip-btn" data-sub="HIST" onclick="setSubjectFilter('HIST')">歷史（翰林）</button>
+          <button type="button" class="chip-btn" data-sub="CIVICS" onclick="setSubjectFilter('CIVICS')">公民（翰林）</button>
+        </div>
       </div>
 
       <!-- 分頁 1：課前預習 -->
       <section id="section-preview">
         <div class="notice-box notice-blue">
-          <strong>使用方式：</strong>上課前花 3 分鐘閱讀核心觀念與記憶口訣，完成下方 1 題觀念小檢核，答對後系統會自動標記「已完成預習」並同步至雲端資料庫。
+          <strong>使用方式：</strong>切換上方「學期題庫檔」與「段考範圍」即可瀏覽對應單元。上課前花 3 分鐘閱讀核心觀念與口訣，答對下方觀念小檢核後會自動標記「✅ 已預習」並同步雲端。
         </div>
         <div id="preview-list" class="cards-grid"></div>
       </section>
@@ -721,15 +777,15 @@
       <section id="section-mistake" class="hidden">
         <div class="card">
           <h2 class="form-title">登錄新的平時考／小考錯題</h2>
-          <p class="form-desc">考完試把錯的觀念記下來，系統會自動存入雲端並列為「🔴 紅燈待複習」，在段考前安排變式題特訓。</p>
+          <p class="form-desc">下方知識點選單會依據目前選擇的「學期」與「段考範圍」自動連動，儲存後自動列入「🔴 紅燈待複習」。</p>
           <form id="mistake-form" class="form-grid" onsubmit="handleAddMistake(event)">
             <div class="field-group">
-              <label class="field-label" for="form-kp-id">選擇對應知識點（七上一段）</label>
+              <label class="field-label" for="form-kp-id">選擇對應知識點</label>
               <select id="form-kp-id" class="field-control" required></select>
             </div>
             <div class="field-group">
               <label class="field-label" for="form-quiz-title">考卷名稱</label>
-              <input id="form-quiz-title" type="text" class="field-control" required placeholder="例如：數學 1-1 黃卷小考" />
+              <input id="form-quiz-title" type="text" class="field-control" required placeholder="例如：數學 2-1 黃卷小考" />
             </div>
             <div class="field-group">
               <label class="field-label" for="form-error-reason">主要錯因標籤</label>
@@ -744,7 +800,7 @@
             </div>
             <div class="field-group">
               <label class="field-label" for="form-student-note">自己的訂正備忘（選填）</label>
-              <input id="form-student-note" type="text" class="field-control" placeholder="例如：忘記絕對值有正負兩個解" />
+              <input id="form-student-note" type="text" class="field-control" placeholder="例如：科學記號前面數字必須小於 10" />
             </div>
             <div class="field-group span-2">
               <label class="field-label" for="form-question-text">錯題題目摘要</label>
@@ -803,6 +859,21 @@
     const SUPABASE_KEY = 'sb_publishable_lrnQQIvSffXoPWwr2VOK0w_6BsbCGuu';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const TERM_LABELS = {
+      '7A': '七上 (7A)',
+      '7B': '七下 (7B)',
+      '8A': '八上 (8A)',
+      '8B': '八下 (8B)',
+      '9A': '九上 (9A)',
+      '9B': '九下 (9B)'
+    };
+
+    const STAGE_LABELS = {
+      'U1': '一段',
+      'U2': '二段',
+      'U3': '三段'
+    };
+
     const SUBJECT_META = {
       MATH:    { label: '數學', publisher: '康軒版' },
       BIO:     { label: '生物', publisher: '康軒版' },
@@ -813,20 +884,55 @@
       CIVICS:  { label: '公民', publisher: '翰林版' }
     };
 
-    let KNOWLEDGE_POINTS = [];
+    // 六學期題庫快取：例如 termCache['7A'] = [...]
+    const termCache = {};
+    let currentTerm = '7A';
+    let currentStage = 'ALL';
+    let currentSubject = 'ALL';
+    let termLoadError = '';
 
-    async function loadKnowledgePoints() {
-      const res = await fetch('./questions.json', { cache: 'no-store' });
+    // 取得目前選擇學期的知識點陣列
+    function getCurrentTermKPs() {
+      return termCache[currentTerm] || [];
+    }
+
+    // 跨所有已快取學期尋找單一知識點（確保跨學期錯題仍可顯示標題與變式題）
+    function findKPById(kpId) {
+      for (const t of Object.keys(termCache)) {
+        const found = termCache[t].find(k => k.kp_id === kpId);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    // 從 kp_id 解析學期代碼（例如 M-7A-KH-E1-U2-01 -> 7A）
+    function extractTermFromKpId(kpId) {
+      const parts = String(kpId || '').split('-');
+      return parts.length >= 2 && TERM_LABELS[parts[1]] ? parts[1] : '7A';
+    }
+
+    async function loadTermQuestions(term) {
+      if (termCache[term]) {
+        termLoadError = '';
+        return termCache[term];
+      }
+      const fileName = `./questions-${term}.json`;
+      const res = await fetch(fileName, { cache: 'no-store' });
       if (!res.ok) {
-        throw new Error('無法載入 questions.json（狀態碼 ' + res.status + '）');
+        if (res.status === 404) {
+          termCache[term] = [];
+          termLoadError = `尚未偵測到 ${TERM_LABELS[term]} 的題庫檔（questions-${term}.json）。日後建置完成並上傳至 GitHub 根目錄後即可自動載入。`;
+          return [];
+        }
+        throw new Error(`無法載入 ${fileName}（狀態碼 ${res.status}）`);
       }
       const data = await res.json();
-      if (!Array.isArray(data) || data.length === 0) {
-        throw new Error('questions.json 內容為空或格式不正確');
+      if (!Array.isArray(data)) {
+        throw new Error(`${fileName} 格式不正確，應為 JSON 陣列`);
       }
-      KNOWLEDGE_POINTS = data;
-      populateKpDropdown();
-      updateStats();
+      termCache[term] = data;
+      termLoadError = '';
+      return data;
     }
 
     const DEFAULT_PREVIEWS = ['M-7A-KH-E1-U1-04'];
@@ -855,14 +961,14 @@
       },
       {
         id: 'm-init-3',
-        kp_id: 'H-7A-HL-E1-U1-01',
-        quiz_title: '歷史第一篇小考',
-        question_text: '把長濱文化誤選成已經會燒製陶器。',
-        error_reason: '專有名詞混淆',
-        student_note: '長濱文化是舊石器時代，還不會燒陶器！',
+        kp_id: 'M-7A-KH-E1-U2-01',
+        quiz_title: '數學 1-4 科學記號小考',
+        question_text: '把 350,000 寫成 35 × 10^4，忘記前面數字要小於 10。',
+        error_reason: '觀念不清',
+        student_note: '科學記號 a × 10^n 必須滿足 1 ≤ a < 10！',
         status: 'PENDING',
         streak: 0,
-        created_at: '2026-09-21'
+        created_at: '2026-10-15'
       }
     ];
 
@@ -870,7 +976,6 @@
       completedPreviews: [],
       mistakes: []
     };
-    let currentSubject = 'ALL';
     let activePracticeMistakeId = null;
 
     function setSyncBadge(mode, text) {
@@ -886,7 +991,7 @@
         banner.textContent = '';
       } else {
         banner.classList.remove('hidden');
-        banner.innerHTML = '<strong>雲端連線提醒：</strong>' + msg;
+        banner.innerHTML = '<strong>提示訊息：</strong>' + msg;
       }
     }
 
@@ -894,7 +999,7 @@
       setSyncBadge('', '連線同步中...');
       showCloudError('');
       try {
-        await loadKnowledgePoints();
+        await loadTermQuestions(currentTerm);
         const [prevRes, misRes] = await Promise.all([
           sb.from('preview_progress').select('*'),
           sb.from('mistake_records').select('*')
@@ -924,12 +1029,25 @@
           created_at: row.created_at || ''
         }));
 
+        // 若雲端錯題包含其他學期，預先背景載入該學期題庫以便顯示完整標題
+        const neededTerms = new Set(state.mistakes.map(m => extractTermFromKpId(m.kp_id)));
+        for (const t of neededTerms) {
+          if (!termCache[t]) {
+            await loadTermQuestions(t).catch(() => {});
+          }
+        }
+        // 重新檢查當前學期的提示狀態
+        await loadTermQuestions(currentTerm);
+
+        if (termLoadError) showCloudError(termLoadError);
         setSyncBadge('ok', '☁️ 已連線雲端');
+        populateKpDropdown();
         renderAll();
       } catch (err) {
         console.error(err);
-        setSyncBadge('err', '⚠️ 雲端連線異常');
-        showCloudError('無法讀取雲端或題庫資料（' + (err.message || '連線錯誤') + '）。請確認 GitHub 根目錄已有 questions.json 且 Supabase 資料表與權限已設定。');
+        setSyncBadge('err', '⚠️ 連線異常');
+        showCloudError('讀取題庫或雲端資料時發生問題（' + (err.message || '連線錯誤') + '）。請確認 GitHub 根目錄已有 questions-7A.json 且 Supabase 資料表設定正確。');
+        populateKpDropdown();
         renderAll();
       }
     }
@@ -956,6 +1074,7 @@
       state.completedPreviews = [...DEFAULT_PREVIEWS];
       state.mistakes = JSON.parse(JSON.stringify(DEFAULT_MISTAKES));
       setSyncBadge('ok', '☁️ 已連線雲端');
+      populateKpDropdown();
       renderAll();
     }
 
@@ -975,11 +1094,43 @@
       }
     }
 
+    function getFilteredKPs() {
+      return getCurrentTermKPs().filter(kp => {
+        const matchStage = currentStage === 'ALL' || kp.stage === currentStage;
+        const matchSub = currentSubject === 'ALL' || kp.subject === currentSubject;
+        return matchStage && matchSub;
+      });
+    }
+
+    function getFilteredMistakes() {
+      return state.mistakes.filter(m => {
+        const kpTerm = extractTermFromKpId(m.kp_id);
+        if (kpTerm !== currentTerm) return false;
+        const kp = findKPById(m.kp_id);
+        if (kp) {
+          const matchStage = currentStage === 'ALL' || kp.stage === currentStage;
+          const matchSub = currentSubject === 'ALL' || kp.subject === currentSubject;
+          return matchStage && matchSub;
+        }
+        return currentStage === 'ALL' && currentSubject === 'ALL';
+      });
+    }
+
     function updateStats() {
-      document.getElementById('stat-total-kp').textContent = KNOWLEDGE_POINTS.length;
-      document.getElementById('stat-red').textContent = state.mistakes.filter(m => m.status === 'PENDING').length;
-      document.getElementById('stat-yellow').textContent = state.mistakes.filter(m => m.status === 'REVIEWING').length;
-      document.getElementById('stat-green').textContent = state.mistakes.filter(m => m.status === 'MASTERED').length;
+      const termKPs = getCurrentTermKPs().filter(kp => currentStage === 'ALL' || kp.stage === currentStage);
+      const termMistakes = state.mistakes.filter(m => {
+        if (extractTermFromKpId(m.kp_id) !== currentTerm) return false;
+        const kp = findKPById(m.kp_id);
+        return currentStage === 'ALL' || (kp && kp.stage === currentStage);
+      });
+
+      const stageText = currentStage === 'ALL' ? '' : STAGE_LABELS[currentStage];
+      document.getElementById('header-main-title').textContent = `竹林中學國中部（${TERM_LABELS[currentTerm]}${stageText ? '・' + stageText : ''}）`;
+      document.getElementById('stat-kp-label').textContent = `${TERM_LABELS[currentTerm]}${stageText}知識點`;
+      document.getElementById('stat-total-kp').textContent = termKPs.length;
+      document.getElementById('stat-red').textContent = termMistakes.filter(m => m.status === 'PENDING').length;
+      document.getElementById('stat-yellow').textContent = termMistakes.filter(m => m.status === 'REVIEWING').length;
+      document.getElementById('stat-green').textContent = termMistakes.filter(m => m.status === 'MASTERED').length;
     }
 
     function switchTab(tab) {
@@ -989,33 +1140,75 @@
       });
     }
 
+    async function setTermFilter(term) {
+      currentTerm = term;
+      document.querySelectorAll('#term-filter-bar .chip-btn').forEach(btn => {
+        btn.classList.toggle('term-active', btn.dataset.term === term);
+      });
+      setSyncBadge('', `載入 ${TERM_LABELS[term]} 題庫...`);
+      try {
+        await loadTermQuestions(term);
+        showCloudError(termLoadError);
+        setSyncBadge('ok', '☁️ 已連線雲端');
+      } catch (err) {
+        console.error(err);
+        showCloudError(err.message);
+        setSyncBadge('err', '⚠️ 題庫載入失敗');
+      }
+      populateKpDropdown();
+      renderAll();
+    }
+
+    function setStageFilter(stage) {
+      currentStage = stage;
+      document.querySelectorAll('#stage-filter-bar .chip-btn').forEach(btn => {
+        btn.classList.toggle('stage-active', btn.dataset.stage === stage);
+      });
+      populateKpDropdown();
+      renderAll();
+    }
+
     function setSubjectFilter(sub) {
       currentSubject = sub;
-      document.querySelectorAll('.chip-btn').forEach(btn => {
+      document.querySelectorAll('#subject-filter-bar .chip-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.sub === sub);
       });
+      populateKpDropdown();
       renderAll();
     }
 
     function populateKpDropdown() {
       const sel = document.getElementById('form-kp-id');
-      sel.innerHTML = KNOWLEDGE_POINTS.map(kp => {
+      const list = getFilteredKPs();
+      if (list.length === 0) {
+        sel.innerHTML = `<option value="">（目前篩選範圍尚無可選知識點）</option>`;
+        return;
+      }
+      sel.innerHTML = list.map(kp => {
         const meta = SUBJECT_META[kp.subject] || { label: kp.subject, publisher: '' };
-        return `<option value="${kp.kp_id}">[${meta.label}・${meta.publisher}] ${kp.chapter} - ${kp.kp_name}</option>`;
+        const stg = STAGE_LABELS[kp.stage] || kp.stage;
+        return `<option value="${kp.kp_id}">[${stg}・${meta.label}] ${kp.chapter} - ${kp.kp_name}</option>`;
       }).join('');
     }
 
     function renderPreviews() {
       const container = document.getElementById('preview-list');
-      const filtered = KNOWLEDGE_POINTS.filter(kp => currentSubject === 'ALL' || kp.subject === currentSubject);
+      const filtered = getFilteredKPs();
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card span-2" style="text-align:center;color:#64748b;font-size:13px;padding:24px;">目前「${TERM_LABELS[currentTerm]}」此篩選範圍尚未建置題庫內容。</div>`;
+        return;
+      }
 
       container.innerHTML = filtered.map(kp => {
         const meta = SUBJECT_META[kp.subject] || { label: kp.subject, publisher: '' };
+        const stg = STAGE_LABELS[kp.stage] || kp.stage;
         const done = state.completedPreviews.includes(kp.kp_id);
         return `
           <div class="card ${done ? 'done' : ''}">
             <div class="card-meta-top">
-              <div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="stage-tag">${stg}</span>
                 <span class="subj-tag">${meta.label}（${meta.publisher}）</span>
                 <span class="kp-code">${kp.kp_id}</span>
               </div>
@@ -1043,7 +1236,8 @@
     }
 
     async function answerPreviewCheck(kpId, chosenIdx) {
-      const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === kpId);
+      const kp = findKPById(kpId);
+      if (!kp) return;
       const fb = document.getElementById('check-fb-' + kpId);
       const isCorrect = chosenIdx === kp.check.answer;
 
@@ -1076,13 +1270,19 @@
 
     async function handleAddMistake(e) {
       e.preventDefault();
+      const kpId = document.getElementById('form-kp-id').value;
+      if (!kpId) {
+        alert('目前選擇的學期範圍尚無可用知識點，請先切換至已建置的學期（例如 7A）。');
+        return;
+      }
+
       const btn = document.getElementById('btn-submit-mistake');
       btn.disabled = true;
       btn.textContent = '正在寫入雲端...';
 
       const newRecord = {
         id: 'm-' + Date.now(),
-        kp_id: document.getElementById('form-kp-id').value,
+        kp_id: kpId,
         quiz_title: document.getElementById('form-quiz-title').value.trim(),
         question_text: document.getElementById('form-question-text').value.trim(),
         error_reason: document.getElementById('form-error-reason').value,
@@ -1125,10 +1325,7 @@
 
     function renderMistakeHistory() {
       const container = document.getElementById('mistake-history-list');
-      const filtered = state.mistakes.filter(m => {
-        const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === m.kp_id);
-        return currentSubject === 'ALL' || (kp && kp.subject === currentSubject);
-      });
+      const filtered = getFilteredMistakes();
 
       if (filtered.length === 0) {
         container.innerHTML = '<div class="card" style="text-align:center;color:#64748b;font-size:13px;">目前此篩選條件下尚無錯題紀錄。</div>';
@@ -1136,15 +1333,17 @@
       }
 
       container.innerHTML = filtered.map(m => {
-        const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === m.kp_id);
+        const kp = findKPById(m.kp_id);
         const subj = kp ? kp.subject : 'MATH';
         const meta = SUBJECT_META[subj] || { label: subj, publisher: '' };
+        const stg = kp ? (STAGE_LABELS[kp.stage] || kp.stage) : '';
         const kpTitle = kp ? `${kp.chapter}｜${kp.kp_name}` : m.kp_id;
         return `
           <div class="card item-row">
             <div style="min-width:0;flex:1;">
               <div class="card-meta-top">
                 ${getStatusPill(m.status)}
+                ${stg ? `<span class="stage-tag">${stg}</span>` : ''}
                 <span class="subj-tag">${meta.label}（${meta.publisher}）</span>
                 <span class="chapter-text">${m.quiz_title}（${m.created_at}）</span>
               </div>
@@ -1166,22 +1365,18 @@
     function renderReviewList() {
       const container = document.getElementById('review-list');
       const priority = { PENDING: 1, REVIEWING: 2, MASTERED: 3 };
-      const filtered = state.mistakes
-        .filter(m => {
-          const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === m.kp_id);
-          return currentSubject === 'ALL' || (kp && kp.subject === currentSubject);
-        })
-        .sort((a, b) => priority[a.status] - priority[b.status]);
+      const filtered = getFilteredMistakes().sort((a, b) => priority[a.status] - priority[b.status]);
 
       if (filtered.length === 0) {
-        container.innerHTML = '<div class="card" style="text-align:center;color:#64748b;font-size:13px;">目前此科目沒有待複習的弱點項目！</div>';
+        container.innerHTML = '<div class="card" style="text-align:center;color:#64748b;font-size:13px;">目前此篩選條件下沒有待複習的弱點項目！</div>';
         return;
       }
 
       container.innerHTML = filtered.map(m => {
-        const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === m.kp_id);
+        const kp = findKPById(m.kp_id);
         const subj = kp ? kp.subject : 'MATH';
         const meta = SUBJECT_META[subj] || { label: subj, publisher: '' };
+        const stg = kp ? (STAGE_LABELS[kp.stage] || kp.stage) : '';
         const kpTitle = kp ? `${kp.chapter}｜${kp.kp_name}` : m.kp_id;
         const btnClass = m.status === 'MASTERED' ? 'btn-green' : 'btn-dark';
         const btnText = m.status === 'MASTERED' ? '再次複習鞏固' : '開始變式題特訓';
@@ -1190,6 +1385,7 @@
             <div style="min-width:0;flex:1;">
               <div class="card-meta-top">
                 ${getStatusPill(m.status)}
+                ${stg ? `<span class="stage-tag">${stg}</span>` : ''}
                 <span class="subj-tag">${meta.label}（${meta.publisher}）</span>
                 <span class="chapter-text">變式題連對進度：<strong>${m.streak} / 2</strong></span>
               </div>
@@ -1219,13 +1415,14 @@
     function renderPracticeModal() {
       const m = state.mistakes.find(item => item.id === activePracticeMistakeId);
       if (!m) return;
-      const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === m.kp_id);
+      const kp = findKPById(m.kp_id);
       if (!kp || !kp.variants || kp.variants.length === 0) return;
       const meta = SUBJECT_META[kp.subject] || { label: kp.subject, publisher: '' };
+      const stg = STAGE_LABELS[kp.stage] || kp.stage;
       const variantIndex = m.streak % kp.variants.length;
       const variant = kp.variants[variantIndex];
 
-      document.getElementById('modal-badge').textContent = `${meta.label}（${meta.publisher}）・${kp.chapter}`;
+      document.getElementById('modal-badge').textContent = `${TERM_LABELS[kp.term] || kp.term} ${stg}・${meta.label}（${meta.publisher}）・${kp.chapter}`;
       document.getElementById('modal-kp-title').textContent = kp.kp_name;
       document.getElementById('modal-streak').textContent = `${m.streak} / 2 題`;
       document.getElementById('modal-variant-label').textContent = `變式練習第 ${variantIndex + 1} 題`;
@@ -1244,7 +1441,7 @@
 
     async function submitVariantAnswer(chosenIdx) {
       const m = state.mistakes.find(item => item.id === activePracticeMistakeId);
-      const kp = KNOWLEDGE_POINTS.find(k => k.kp_id === m.kp_id);
+      const kp = findKPById(m.kp_id);
       const variantIndex = m.streak % kp.variants.length;
       const variant = kp.variants[variantIndex];
       const isCorrect = chosenIdx === variant.answer;

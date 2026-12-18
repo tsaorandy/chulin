@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>竹林中學國中部｜個人化預習與段考弱點複習平台</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <title>國中個人化預習與段考弱點複習平台</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -127,8 +128,14 @@
       color: var(--muted);
     }
 
-    .btn-reset {
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       flex-shrink: 0;
+    }
+
+    .btn-subtle {
       background: #ffffff;
       color: #475569;
       border: 1px solid #cbd5e1;
@@ -137,6 +144,10 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .btn-subtle:hover {
+      background: #f8fafc;
     }
 
     .stats-strip {
@@ -214,7 +225,7 @@
     }
 
     main.page-main {
-      padding: 14px 0 36px;
+      padding: 14px 0 24px;
     }
 
     .filter-panel {
@@ -252,6 +263,14 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .chip-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      background: #f1f5f9;
+      color: #94a3b8;
+      border-color: #e2e8f0;
     }
 
     .chip-btn.active {
@@ -662,6 +681,20 @@
       cursor: pointer;
     }
 
+    footer.site-footer {
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+      padding: 14px 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
     @media (min-width: 640px) {
       .container { padding: 0 18px; }
       .site-title { font-size: 20px; }
@@ -676,6 +709,7 @@
       .span-2 { grid-column: span 2; }
       .btn-primary, .btn-dark, .btn-green { width: auto; }
       .item-row { flex-direction: row; align-items: center; justify-content: space-between; }
+      .footer-inner { flex-direction: row; align-items: center; justify-content: space-between; }
     }
   </style>
 </head>
@@ -688,11 +722,14 @@
           <div class="badge-row">
             <span class="badge-mvp">Supabase 雲端題庫版</span>
             <span id="sync-status-badge" class="sync-badge">連線同步中...</span>
+            <span id="learner-profile-badge" class="sync-badge">學習者：學生帳號（PIN 鎖定）</span>
           </div>
           <h1 id="header-main-title" class="site-title">竹林中學國中部（七上 7A）</h1>
-          <p class="site-subtitle">新北市永和區｜課前微預習 × 平時考錯題追蹤 × 段考弱點變式題特訓（全七科雲端同步）</p>
+          <p class="site-subtitle">新北市永和區｜課前微預習 × 平時考錯題追蹤 × 段考弱點變式題特訓（僅供個人學習）</p>
         </div>
-        <button type="button" class="btn-reset" onclick="resetDemoData()">重置雲端範例</button>
+        <div class="header-actions">
+          <button type="button" class="btn-subtle" onclick="openPinModal(true)">切換／鎖定 PIN</button>
+        </div>
       </div>
     </div>
 
@@ -768,7 +805,7 @@
       <!-- 分頁 1：課前預習 -->
       <section id="section-preview">
         <div class="notice-box notice-blue">
-          <strong>使用方式：</strong>切換上方「學期範圍」與「段考範圍」即可直接從 Supabase 讀取對應單元題庫。上課前花 3 分鐘閱讀核心觀念與口訣，答對下方觀念小檢核後會自動標記「✅ 已預習」並同步雲端。
+          <strong>使用方式：</strong>切換上方「學期範圍」（無題庫學期會自動反灰）與「段考範圍」即可直接從 Supabase 讀取對應單元題庫。上課前閱讀核心觀念與口訣，答對下方觀念小檢核後會自動標記「✅ 已預習」並同步個人進度。
         </div>
         <div id="preview-list" class="cards-grid"></div>
       </section>
@@ -826,6 +863,13 @@
     </div>
   </main>
 
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>⚠️ 本平台僅供個人家庭自主學習與段考複習使用，非官方教材網站，請勿作商業或公開轉載。</span>
+      <span>個人學習紀錄｜Supabase 雲端同步</span>
+    </div>
+  </footer>
+
   <!-- 變式題特訓視窗 -->
   <div id="practice-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-panel">
@@ -853,11 +897,46 @@
     </div>
   </div>
 
+  <!-- 個人學習者 PIN 碼驗證視窗 -->
+  <div id="pin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel" style="max-width:400px;">
+      <div class="modal-top">
+        <div>
+          <span class="subj-tag">個人學習身份鎖定</span>
+          <h3 class="kp-title" style="margin-top:6px;">輸入學習 PIN 碼</h3>
+        </div>
+        <button type="button" class="modal-close" onclick="closePinModal()" aria-label="關閉">&times;</button>
+      </div>
+      <p class="form-desc" style="margin-bottom:10px;">
+        為避免共用裝置或公開網址誤改個人學習紀錄，請輸入 4 位數學習 PIN 碼（首次使用可設定或輸入預設 PIN）。
+      </p>
+      <form id="pin-form" onsubmit="handlePinSubmit(event)" class="form-grid" style="grid-template-columns:minmax(0, 1fr);">
+        <div class="field-group">
+          <label class="field-label" for="pin-user-id">學習者代號（user_id）</label>
+          <input id="pin-user-id" type="text" class="field-control" required value="student-01" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="pin-code-input">4 位數 PIN 碼</label>
+          <input id="pin-code-input" type="password" inputmode="numeric" maxlength="6" class="field-control" required placeholder="例如：1234" />
+        </div>
+        <div id="pin-error-msg" class="feedback-box feedback-err hidden"></div>
+        <div class="modal-actions" style="margin-top:6px;">
+          <button type="submit" class="btn-primary">確認並解鎖同步</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     // Supabase 雲端連線設定
     const SUPABASE_URL = 'https://trdofztxgjlvgrnanlpd.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_lrnQQIvSffXoPWwr2VOK0w_6BsbCGuu';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // 簡易個人 PIN 驗證設定（若要變更 PIN，可修改預設值或透過視窗重新設定）
+    const PIN_STORAGE_KEY = 'jhu_pin_hash_v1';
+    const SESSION_UNLOCK_KEY = 'jhu_session_unlocked_v1';
+    const DEFAULT_PIN_PLAIN = '1234';
 
     const TERM_LABELS = {
       '7A': '七上 (7A)',
@@ -884,12 +963,98 @@
       CIVICS: { label: '公民', publisher: '翰林版' }
     };
 
-    // 六學期題庫快取：例如 termCache['7A'] = [...]
     const termCache = {};
+    let availableTerms = new Set(['7A']);
     let currentTerm = '7A';
     let currentStage = 'ALL';
     let currentSubject = 'ALL';
     let termLoadError = '';
+    let currentUserId = 'student-01';
+    let activePracticeMistakeId = null;
+
+    let state = {
+      completedPreviews: [],
+      mistakes: []
+    };
+
+    async function hashPin(pin) {
+      const enc = new TextEncoder().encode(pin);
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function ensurePinConfigured() {
+      if (!localStorage.getItem(PIN_STORAGE_KEY)) {
+        const defaultHash = await hashPin(DEFAULT_PIN_PLAIN);
+        localStorage.setItem(PIN_STORAGE_KEY, defaultHash);
+      }
+    }
+
+    function isSessionUnlocked() {
+      return sessionStorage.getItem(SESSION_UNLOCK_KEY) === 'true';
+    }
+
+    function openPinModal(forceOpen = false) {
+      if (!forceOpen && isSessionUnlocked()) return;
+      document.getElementById('pin-user-id').value = currentUserId;
+      document.getElementById('pin-code-input').value = '';
+      document.getElementById('pin-error-msg').classList.add('hidden');
+      document.getElementById('pin-modal').classList.remove('hidden');
+    }
+
+    function closePinModal() {
+      if (!isSessionUnlocked()) return;
+      document.getElementById('pin-modal').classList.add('hidden');
+    }
+
+    async function handlePinSubmit(e) {
+      e.preventDefault();
+      await ensurePinConfigured();
+      const uid = document.getElementById('pin-user-id').value.trim() || 'student-01';
+      const pin = document.getElementById('pin-code-input').value.trim();
+      const errBox = document.getElementById('pin-error-msg');
+      const expectedHash = localStorage.getItem(PIN_STORAGE_KEY);
+      const inputHash = await hashPin(pin);
+
+      if (inputHash !== expectedHash) {
+        errBox.textContent = 'PIN 碼錯誤，請重新輸入（預設 PIN 為 1234）。';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      currentUserId = uid;
+      sessionStorage.setItem(SESSION_UNLOCK_KEY, 'true');
+      document.getElementById('learner-profile-badge').textContent = `學習者：${currentUserId}`;
+      document.getElementById('pin-modal').classList.add('hidden');
+      await initCloudData();
+    }
+
+    async function detectAvailableTerms() {
+      const { data, error } = await sb
+        .from('knowledge_points')
+        .select('term');
+
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const found = new Set(data.map(r => r.term).filter(t => TERM_LABELS[t]));
+        if (found.size > 0) {
+          availableTerms = found;
+          if (!availableTerms.has(currentTerm)) {
+            currentTerm = availableTerms.has('7A') ? '7A' : Array.from(availableTerms)[0];
+          }
+        }
+      }
+      renderTermButtonsState();
+    }
+
+    function renderTermButtonsState() {
+      document.querySelectorAll('#term-filter-bar .chip-btn').forEach(btn => {
+        const t = btn.dataset.term;
+        const hasData = availableTerms.has(t);
+        btn.disabled = !hasData;
+        btn.title = hasData ? `${TERM_LABELS[t]}（有題庫）` : `${TERM_LABELS[t]}（尚未建置題庫）`;
+        btn.classList.toggle('term-active', t === currentTerm);
+      });
+    }
 
     function getCurrentTermKPs() {
       return termCache[currentTerm] || [];
@@ -908,7 +1073,6 @@
       return parts.length >= 2 && TERM_LABELS[parts[1]] ? parts[1] : '7A';
     }
 
-    // 直接從 Supabase 讀取 knowledge_points 與 question_items 題庫
     async function loadTermQuestions(term) {
       if (termCache[term]) {
         termLoadError = '';
@@ -926,7 +1090,7 @@
 
       if (!kps || kps.length === 0) {
         termCache[term] = [];
-        termLoadError = `Supabase 中尚未查到 ${TERM_LABELS[term]} 的知識點資料。請確認資料表 knowledge_points 已匯入 ${term} 資料且 RLS 讀取權限已開啟。`;
+        termLoadError = `Supabase 中目前查無 ${TERM_LABELS[term]} 的知識點資料。`;
         return [];
       }
 
@@ -990,49 +1154,6 @@
       return merged;
     }
 
-    const DEFAULT_PREVIEWS = ['M-7A-KH-E1-U1-04'];
-    const DEFAULT_MISTAKES = [
-      {
-        id: 'm-init-1',
-        kp_id: 'M-7A-KH-E1-U1-04',
-        quiz_title: '數學 1-1 隨堂小考',
-        question_text: '若 |x| = 6，求 x 的值，我只寫了 6 漏掉 -6。',
-        error_reason: '觀念不清',
-        student_note: '距離原點 6 單位有左右兩邊！',
-        status: 'PENDING',
-        streak: 0,
-        created_at: '2026-09-18'
-      },
-      {
-        id: 'm-init-2',
-        kp_id: 'G-7A-HL-E1-U1-01',
-        quiz_title: '地理第一章平時測驗',
-        question_text: '看到度數往左變大誤判成東經。',
-        error_reason: '圖表史料判讀失誤',
-        student_note: '往右變大才是東經（E），往左變大是西經（W）。',
-        status: 'REVIEWING',
-        streak: 1,
-        created_at: '2026-09-20'
-      },
-      {
-        id: 'm-init-3',
-        kp_id: 'M-7A-KH-E1-U2-01',
-        quiz_title: '數學 1-4 科學記號小考',
-        question_text: '把 350,000 寫成 35 × 10^4，忘記前面數字要小於 10。',
-        error_reason: '觀念不清',
-        student_note: '科學記號 a × 10^n 必須滿足 1 ≤ a < 10！',
-        status: 'PENDING',
-        streak: 0,
-        created_at: '2026-10-15'
-      }
-    ];
-
-    let state = {
-      completedPreviews: [],
-      mistakes: []
-    };
-    let activePracticeMistakeId = null;
-
     function setSyncBadge(mode, text) {
       const badge = document.getElementById('sync-status-badge');
       badge.className = 'sync-badge' + (mode ? ' ' + mode : '');
@@ -1051,10 +1172,13 @@
     }
 
     async function initCloudData() {
+      await ensurePinConfigured();
       setSyncBadge('', '連線同步中...');
       showCloudError('');
       try {
+        await detectAvailableTerms();
         await loadTermQuestions(currentTerm);
+
         const [prevRes, misRes] = await Promise.all([
           sb.from('preview_progress').select('*'),
           sb.from('mistake_records').select('*')
@@ -1063,16 +1187,14 @@
         if (prevRes.error) throw prevRes.error;
         if (misRes.error) throw misRes.error;
 
-        if (prevRes.data.length === 0 && misRes.data.length === 0) {
-          await seedDefaultData();
-          return;
-        }
+        const prevRows = (prevRes.data || []).filter(row => !row.user_id || row.user_id === currentUserId);
+        const misRows = (misRes.data || []).filter(row => !row.user_id || row.user_id === currentUserId);
 
-        state.completedPreviews = prevRes.data
+        state.completedPreviews = prevRows
           .filter(row => row.completed)
           .map(row => row.kp_id);
 
-        state.mistakes = misRes.data.map(row => ({
+        state.mistakes = misRows.map(row => ({
           id: row.id,
           kp_id: row.kp_id,
           quiz_title: row.quiz_title,
@@ -1099,51 +1221,9 @@
       } catch (err) {
         console.error(err);
         setSyncBadge('err', '⚠️ 連線異常');
-        showCloudError('讀取 Supabase 題庫或雲端資料時發生問題（' + (err.message || '連線錯誤') + '）。請確認資料表名稱（knowledge_points、question_items）、欄位與 RLS 讀取權限設定正確。');
+        showCloudError('讀取 Supabase 題庫或雲端資料時發生問題（' + (err.message || '連線錯誤') + '）。請確認資料表 RLS 政策與權限設定。');
         populateKpDropdown();
         renderAll();
-      }
-    }
-
-    async function seedDefaultData() {
-      setSyncBadge('', '初始化雲端範例...');
-      const prevRows = DEFAULT_PREVIEWS.map(kp_id => ({
-        kp_id,
-        completed: true,
-        updated_at: new Date().toISOString()
-      }));
-      const misRows = DEFAULT_MISTAKES.map(m => ({
-        ...m,
-        updated_at: new Date().toISOString()
-      }));
-
-      const [r1, r2] = await Promise.all([
-        sb.from('preview_progress').upsert(prevRows),
-        sb.from('mistake_records').upsert(misRows)
-      ]);
-      if (r1.error) throw r1.error;
-      if (r2.error) throw r2.error;
-
-      state.completedPreviews = [...DEFAULT_PREVIEWS];
-      state.mistakes = JSON.parse(JSON.stringify(DEFAULT_MISTAKES));
-      setSyncBadge('ok', '☁️ 已連線雲端');
-      populateKpDropdown();
-      renderAll();
-    }
-
-    async function resetDemoData() {
-      if (!confirm('確定要將雲端上的預習勾選與錯題進度重置為預設範例嗎？')) return;
-      try {
-        setSyncBadge('', '正在重置雲端資料...');
-        await Promise.all([
-          sb.from('preview_progress').delete().neq('kp_id', ''),
-          sb.from('mistake_records').delete().neq('id', '')
-        ]);
-        await seedDefaultData();
-      } catch (err) {
-        console.error(err);
-        setSyncBadge('err', '⚠️ 重置失敗');
-        alert('重置雲端資料失敗：' + (err.message || '請稍後再試'));
       }
     }
 
@@ -1194,10 +1274,9 @@
     }
 
     async function setTermFilter(term) {
+      if (!availableTerms.has(term)) return;
       currentTerm = term;
-      document.querySelectorAll('#term-filter-bar .chip-btn').forEach(btn => {
-        btn.classList.toggle('term-active', btn.dataset.term === term);
-      });
+      renderTermButtonsState();
       setSyncBadge('', `載入 ${TERM_LABELS[term]} 題庫...`);
       try {
         await loadTermQuestions(term);
@@ -1325,7 +1404,7 @@
       e.preventDefault();
       const kpId = document.getElementById('form-kp-id').value;
       if (!kpId) {
-        alert('目前選擇的學期範圍尚無可用知識點，請先切換至已建置的學期（例如 7A）。');
+        alert('目前選擇的學期範圍尚無可用知識點，請先切換至已建置的學期。');
         return;
       }
 

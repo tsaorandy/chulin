@@ -686,7 +686,7 @@
       <div class="header-top">
         <div class="header-title-wrap">
           <div class="badge-row">
-            <span class="badge-mvp">六學期分檔架構</span>
+            <span class="badge-mvp">Supabase 雲端題庫版</span>
             <span id="sync-status-badge" class="sync-badge">連線同步中...</span>
           </div>
           <h1 id="header-main-title" class="site-title">竹林中學國中部（七上 7A）</h1>
@@ -732,10 +732,10 @@
     <div class="container">
       <div id="cloud-error-banner" class="notice-box notice-red hidden"></div>
 
-      <!-- 三層篩選控制列：學期（對應六個 JSON 檔）× 段考階段 × 科目 -->
+      <!-- 三層篩選控制列：學期 × 段考階段 × 科目 -->
       <div class="filter-panel">
         <div class="filter-row" id="term-filter-bar">
-          <span class="filter-caption">學期題庫檔：</span>
+          <span class="filter-caption">學期範圍：</span>
           <button type="button" class="chip-btn term-active" data-term="7A" onclick="setTermFilter('7A')">七上 (7A)</button>
           <button type="button" class="chip-btn" data-term="7B" onclick="setTermFilter('7B')">七下 (7B)</button>
           <button type="button" class="chip-btn" data-term="8A" onclick="setTermFilter('8A')">八上 (8A)</button>
@@ -768,7 +768,7 @@
       <!-- 分頁 1：課前預習 -->
       <section id="section-preview">
         <div class="notice-box notice-blue">
-          <strong>使用方式：</strong>切換上方「學期題庫檔」與「段考範圍」即可瀏覽對應單元。上課前花 3 分鐘閱讀核心觀念與口訣，答對下方觀念小檢核後會自動標記「✅ 已預習」並同步雲端。
+          <strong>使用方式：</strong>切換上方「學期範圍」與「段考範圍」即可直接從 Supabase 讀取對應單元題庫。上課前花 3 分鐘閱讀核心觀念與口訣，答對下方觀念小檢核後會自動標記「✅ 已預習」並同步雲端。
         </div>
         <div id="preview-list" class="cards-grid"></div>
       </section>
@@ -777,7 +777,7 @@
       <section id="section-mistake" class="hidden">
         <div class="card">
           <h2 class="form-title">登錄新的平時考／小考錯題</h2>
-          <p class="form-desc">下方知識點選單會依據目前選擇的「學期」與「段考範圍」自動連動，儲存後自動列入「🔴 紅燈待複習」，並同步寫入升級版 JSON 結構。</p>
+          <p class="form-desc">下方知識點選單會依據目前選擇的「學期」與「段考範圍」自動連動，儲存後自動列入「🔴 紅燈待複習」。</p>
           <form id="mistake-form" class="form-grid" onsubmit="handleAddMistake(event)">
             <div class="field-group">
               <label class="field-label" for="form-kp-id">選擇對應知識點</label>
@@ -785,7 +785,7 @@
             </div>
             <div class="field-group">
               <label class="field-label" for="form-quiz-title">考卷名稱</label>
-              <input id="form-quiz-title" type="text" class="field-control" required placeholder="例如：地理【第 12 回】小考" />
+              <input id="form-quiz-title" type="text" class="field-control" required placeholder="例如：數學 2-1 黃卷小考" />
             </div>
             <div class="field-group">
               <label class="field-label" for="form-error-reason">主要錯因標籤</label>
@@ -800,27 +800,7 @@
             </div>
             <div class="field-group">
               <label class="field-label" for="form-student-note">自己的訂正備忘（選填）</label>
-              <input id="form-student-note" type="text" class="field-control" placeholder="例如：冬季東北季風迎風多雨、西南背風晴朗" />
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="form-student-answer">當時作答（選填）</label>
-              <input id="form-student-answer" type="text" class="field-control" placeholder="例如：A" />
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="form-correct-answer">正確答案（選填）</label>
-              <input id="form-correct-answer" type="text" class="field-control" placeholder="例如：D" />
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="form-mapped-kps">延伸／關聯知識點（選填，逗號分隔）</label>
-              <input id="form-mapped-kps" type="text" class="field-control" placeholder="例如：G-7A-HL-E1-U2-01, G-7A-HL-E1-U2-06" />
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="form-cap-tags">能力／考點標籤（選填，逗號分隔）</label>
-              <input id="form-cap-tags" type="text" class="field-control" placeholder="例如：季風氣候, 迎風與背風" />
-            </div>
-            <div class="field-group span-2">
-              <label class="field-label" for="form-image-url">題目／訂正圖片網址（選填）</label>
-              <input id="form-image-url" type="url" class="field-control" placeholder="https://..." />
+              <input id="form-student-note" type="text" class="field-control" placeholder="例如：科學記號前面數字必須小於 10" />
             </div>
             <div class="field-group span-2">
               <label class="field-label" for="form-question-text">錯題題目摘要</label>
@@ -839,7 +819,7 @@
       <!-- 分頁 3：段考弱點特訓 -->
       <section id="section-review" class="hidden">
         <div class="notice-box notice-amber">
-          <strong>過關規則：</strong>針對平時考錯過的知識點，系統會抽取同觀念的「變式題」。<strong>連續答對 2 次</strong>即可從 🔴 紅燈／🟡 黃燈升級為 <strong>🟢 綠燈已精熟</strong>；若答錯則連對次數歸零重置，並同步記錄至 <code>mistake_variants</code>。
+          <strong>過關規則：</strong>針對平時考錯過的知識點，系統會抽取同觀念的「變式題」。<strong>連續答對 2 次</strong>即可從 🔴 紅燈／🟡 黃燈升級為 <strong>🟢 綠燈已精熟</strong>；若答錯則連對次數歸零重置。
         </div>
         <div id="review-list" class="stack-list"></div>
       </section>
@@ -895,13 +875,13 @@
     };
 
     const SUBJECT_META = {
-      MATH:    { label: '數學', publisher: '康軒版' },
-      BIO:     { label: '生物', publisher: '康軒版' },
+      MATH: { label: '數學', publisher: '康軒版' },
+      BIO: { label: '生物', publisher: '康軒版' },
       CHINESE: { label: '國文', publisher: '翰林版' },
       ENGLISH: { label: '英文', publisher: '康軒版' },
-      GEO:     { label: '地理', publisher: '翰林版' },
-      HIST:    { label: '歷史', publisher: '翰林版' },
-      CIVICS:  { label: '公民', publisher: '翰林版' }
+      GEO: { label: '地理', publisher: '翰林版' },
+      HIST: { label: '歷史', publisher: '翰林版' },
+      CIVICS: { label: '公民', publisher: '翰林版' }
     };
 
     // 六學期題庫快取：例如 termCache['7A'] = [...]
@@ -928,88 +908,86 @@
       return parts.length >= 2 && TERM_LABELS[parts[1]] ? parts[1] : '7A';
     }
 
-    function parseCsvList(raw) {
-      return String(raw || '')
-        .split(',')
-        .map(s => s.trim())
-        .filter(Boolean);
-    }
-
+    // 直接從 Supabase 讀取 knowledge_points 與 question_items 題庫
     async function loadTermQuestions(term) {
       if (termCache[term]) {
         termLoadError = '';
         return termCache[term];
       }
 
-      const { data: kpRows, error: kpErr } = await sb
+      const { data: kps, error: kpErr } = await sb
         .from('knowledge_points')
         .select('*')
-        .eq('term', term)
-        .eq('is_active', true)
-        .order('kp_id', { ascending: true });
+        .eq('term', term);
 
-      if (!kpErr && Array.isArray(kpRows) && kpRows.length > 0) {
-        const kpIds = kpRows.map(r => r.kp_id);
-        const { data: qRows, error: qErr } = await sb
-          .from('question_items')
-          .select('*')
-          .in('kp_id', kpIds)
-          .order('sort_order', { ascending: true });
+      if (kpErr) {
+        throw new Error(`讀取 Supabase knowledge_points 失敗：${kpErr.message}`);
+      }
 
-        if (!qErr) {
-          const qByKp = {};
-          for (const q of (qRows || [])) {
-            if (!qByKp[q.kp_id]) qByKp[q.kp_id] = { check: null, variants: [] };
-            const itemObj = {
-              q: q.q,
-              options: Array.isArray(q.options) ? q.options : [],
-              answer: Number(q.answer ?? 0),
-              explain: q.explain || ''
-            };
-            if (q.q_type === 'check') {
-              qByKp[q.kp_id].check = itemObj;
-            } else {
-              qByKp[q.kp_id].variants.push(itemObj);
-            }
+      if (!kps || kps.length === 0) {
+        termCache[term] = [];
+        termLoadError = `Supabase 中尚未查到 ${TERM_LABELS[term]} 的知識點資料。請確認資料表 knowledge_points 已匯入 ${term} 資料且 RLS 讀取權限已開啟。`;
+        return [];
+      }
+
+      const kpIds = kps.map(k => k.kp_id);
+      const { data: items, error: itemErr } = await sb
+        .from('question_items')
+        .select('*')
+        .in('kp_id', kpIds);
+
+      if (itemErr) {
+        throw new Error(`讀取 Supabase question_items 失敗：${itemErr.message}`);
+      }
+
+      const itemsByKp = {};
+      (items || []).forEach(row => {
+        if (!itemsByKp[row.kp_id]) {
+          itemsByKp[row.kp_id] = { check: null, variants: [] };
+        }
+        let parsedOptions = [];
+        if (Array.isArray(row.options)) {
+          parsedOptions = row.options;
+        } else if (typeof row.options === 'string') {
+          try {
+            parsedOptions = JSON.parse(row.options);
+          } catch (_) {
+            parsedOptions = [];
           }
-
-          const assembled = kpRows.map(k => ({
-            kp_id: k.kp_id,
-            term: k.term,
-            stage: k.stage,
-            subject: k.subject,
-            chapter: k.chapter,
-            kp_name: k.kp_name,
-            summary: k.summary || '',
-            tip: k.tip || '',
-            check: qByKp[k.kp_id]?.check || { q: '', options: [], answer: 0, explain: '' },
-            variants: qByKp[k.kp_id]?.variants || []
-          }));
-
-          termCache[term] = assembled;
-          termLoadError = '';
-          return assembled;
         }
-      }
-
-      // Fallback：若 Supabase 尚未有該學期資料，改讀本機／GitHub 的 JSON 檔
-      const fileName = `./questions-${term}.json`;
-      const res = await fetch(fileName, { cache: 'no-store' });
-      if (!res.ok) {
-        if (res.status === 404) {
-          termCache[term] = [];
-          termLoadError = `尚未偵測到 ${TERM_LABELS[term]} 的題庫資料。`;
-          return [];
+        const qObj = {
+          q: row.question_text ?? row.q ?? '',
+          options: parsedOptions,
+          answer: Number(row.answer),
+          explain: row.explain || ''
+        };
+        const qType = row.item_type || row.type || 'variant';
+        if (qType === 'check') {
+          itemsByKp[row.kp_id].check = qObj;
+        } else {
+          itemsByKp[row.kp_id].variants.push(qObj);
         }
-        throw new Error(`無法載入 ${fileName}（狀態碼 ${res.status}）`);
-      }
-      const data = await res.json();
-      if (!Array.isArray(data)) {
-        throw new Error(`${fileName} 格式不正確，應為 JSON 陣列`);
-      }
-      termCache[term] = data;
+      });
+
+      const merged = kps.map(kp => {
+        const bundle = itemsByKp[kp.kp_id] || {};
+        return {
+          ...kp,
+          check: kp.check || bundle.check || {
+            q: '尚未設定預習檢核題',
+            options: ['選項 A', '選項 B'],
+            answer: 0,
+            explain: ''
+          },
+          variants: Array.isArray(kp.variants) && kp.variants.length > 0
+            ? kp.variants
+            : (bundle.variants || [])
+        };
+      });
+
+      termCache[term] = merged;
       termLoadError = '';
-      return data;
+      return merged;
     }
 
     const DEFAULT_PREVIEWS = ['M-7A-KH-E1-U1-04'];
@@ -1021,13 +999,6 @@
         question_text: '若 |x| = 6，求 x 的值，我只寫了 6 漏掉 -6。',
         error_reason: '觀念不清',
         student_note: '距離原點 6 單位有左右兩邊！',
-        student_answer: '6',
-        correct_answer: '6 或 -6',
-        image_url: '',
-        mapped_kp_ids: ['M-7A-KH-E1-U1-04'],
-        cap_tags: ['絕對值', '數線距離'],
-        mistake_json: {},
-        variants_json: [],
         status: 'PENDING',
         streak: 0,
         created_at: '2026-09-18'
@@ -1039,13 +1010,6 @@
         question_text: '看到度數往左變大誤判成東經。',
         error_reason: '圖表史料判讀失誤',
         student_note: '往右變大才是東經（E），往左變大是西經（W）。',
-        student_answer: '東經',
-        correct_answer: '西經',
-        image_url: '',
-        mapped_kp_ids: ['G-7A-HL-E1-U1-01'],
-        cap_tags: ['經緯度', '半球判讀'],
-        mistake_json: {},
-        variants_json: [],
         status: 'REVIEWING',
         streak: 1,
         created_at: '2026-09-20'
@@ -1057,13 +1021,6 @@
         question_text: '把 350,000 寫成 35 × 10^4，忘記前面數字要小於 10。',
         error_reason: '觀念不清',
         student_note: '科學記號 a × 10^n 必須滿足 1 ≤ a < 10！',
-        student_answer: '35 × 10^4',
-        correct_answer: '3.5 × 10^5',
-        image_url: '',
-        mapped_kp_ids: ['M-7A-KH-E1-U2-01'],
-        cap_tags: ['科學記號'],
-        mistake_json: {},
-        variants_json: [],
         status: 'PENDING',
         streak: 0,
         created_at: '2026-10-15'
@@ -1122,13 +1079,6 @@
           question_text: row.question_text,
           error_reason: row.error_reason,
           student_note: row.student_note || '',
-          student_answer: row.student_answer || '',
-          correct_answer: row.correct_answer || '',
-          image_url: row.image_url || '',
-          mapped_kp_ids: Array.isArray(row.mapped_kp_ids) ? row.mapped_kp_ids : [],
-          cap_tags: Array.isArray(row.cap_tags) ? row.cap_tags : [],
-          mistake_json: row.mistake_json || {},
-          variants_json: Array.isArray(row.variants_json) ? row.variants_json : [],
           status: row.status || 'PENDING',
           streak: Number(row.streak || 0),
           created_at: row.created_at || ''
@@ -1149,7 +1099,7 @@
       } catch (err) {
         console.error(err);
         setSyncBadge('err', '⚠️ 連線異常');
-        showCloudError('讀取題庫或雲端資料時發生問題（' + (err.message || '連線錯誤') + '）。請確認 GitHub 根目錄已有題庫 JSON 且 Supabase 資料表設定正確。');
+        showCloudError('讀取 Supabase 題庫或雲端資料時發生問題（' + (err.message || '連線錯誤') + '）。請確認資料表名稱（knowledge_points、question_items）、欄位與 RLS 讀取權限設定正確。');
         populateKpDropdown();
         renderAll();
       }
@@ -1162,29 +1112,10 @@
         completed: true,
         updated_at: new Date().toISOString()
       }));
-      const misRows = DEFAULT_MISTAKES.map(m => {
-        const kp = findKPById(m.kp_id);
-        const variantsJson = kp && Array.isArray(kp.variants) ? kp.variants : [];
-        return {
-          ...m,
-          mistake_json: {
-            id: m.id,
-            kp_id: m.kp_id,
-            quiz_title: m.quiz_title,
-            question_text: m.question_text,
-            student_answer: m.student_answer,
-            correct_answer: m.correct_answer,
-            error_reason: m.error_reason,
-            student_note: m.student_note,
-            image_url: m.image_url,
-            mapped_kp_ids: m.mapped_kp_ids,
-            cap_tags: m.cap_tags,
-            created_at: m.created_at
-          },
-          variants_json: variantsJson,
-          updated_at: new Date().toISOString()
-        };
-      });
+      const misRows = DEFAULT_MISTAKES.map(m => ({
+        ...m,
+        updated_at: new Date().toISOString()
+      }));
 
       const [r1, r2] = await Promise.all([
         sb.from('preview_progress').upsert(prevRows),
@@ -1194,7 +1125,7 @@
       if (r2.error) throw r2.error;
 
       state.completedPreviews = [...DEFAULT_PREVIEWS];
-      state.mistakes = JSON.parse(JSON.stringify(misRows));
+      state.mistakes = JSON.parse(JSON.stringify(DEFAULT_MISTAKES));
       setSyncBadge('ok', '☁️ 已連線雲端');
       populateKpDropdown();
       renderAll();
@@ -1205,7 +1136,6 @@
       try {
         setSyncBadge('', '正在重置雲端資料...');
         await Promise.all([
-          sb.from('mistake_variants').delete().neq('variant_id', ''),
           sb.from('preview_progress').delete().neq('kp_id', ''),
           sb.from('mistake_records').delete().neq('id', '')
         ]);
@@ -1319,7 +1249,7 @@
       const filtered = getFilteredKPs();
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="card span-2" style="text-align:center;color:#64748b;font-size:13px;padding:24px;">目前「${TERM_LABELS[currentTerm]}」此篩選範圍尚未建置題庫內容。</div>`;
+        container.innerHTML = `<div class="card span-2" style="text-align:center;color:#64748b;font-size:13px;padding:24px;">目前 Supabase「${TERM_LABELS[currentTerm]}」此篩選範圍尚無題庫資料。</div>`;
         return;
       }
 
@@ -1403,52 +1333,16 @@
       btn.disabled = true;
       btn.textContent = '正在寫入雲端...';
 
-      const kp = findKPById(kpId);
-      const id = 'm-' + Date.now();
-      const createdAt = new Date().toISOString().slice(0, 10);
-      const quizTitle = document.getElementById('form-quiz-title').value.trim();
-      const questionText = document.getElementById('form-question-text').value.trim();
-      const errorReason = document.getElementById('form-error-reason').value;
-      const studentNote = document.getElementById('form-student-note').value.trim();
-      const studentAnswer = document.getElementById('form-student-answer').value.trim();
-      const correctAnswer = document.getElementById('form-correct-answer').value.trim();
-      const imageUrl = document.getElementById('form-image-url').value.trim();
-      const mappedKpIds = Array.from(new Set([kpId, ...parseCsvList(document.getElementById('form-mapped-kps').value)]));
-      const capTags = parseCsvList(document.getElementById('form-cap-tags').value);
-      const variantsJson = kp && Array.isArray(kp.variants) ? kp.variants : [];
-
-      const mistakeJson = {
-        id,
-        kp_id: kpId,
-        quiz_title: quizTitle,
-        question_text: questionText,
-        student_answer: studentAnswer,
-        correct_answer: correctAnswer,
-        error_reason: errorReason,
-        student_note: studentNote,
-        image_url: imageUrl,
-        mapped_kp_ids: mappedKpIds,
-        cap_tags: capTags,
-        created_at: createdAt
-      };
-
       const newRecord = {
-        id,
+        id: 'm-' + Date.now(),
         kp_id: kpId,
-        quiz_title: quizTitle,
-        question_text: questionText,
-        error_reason: errorReason,
-        student_note: studentNote,
-        student_answer: studentAnswer,
-        correct_answer: correctAnswer,
-        image_url: imageUrl,
-        mapped_kp_ids: mappedKpIds,
-        cap_tags: capTags,
-        mistake_json: mistakeJson,
-        variants_json: variantsJson,
+        quiz_title: document.getElementById('form-quiz-title').value.trim(),
+        question_text: document.getElementById('form-question-text').value.trim(),
+        error_reason: document.getElementById('form-error-reason').value,
+        student_note: document.getElementById('form-student-note').value.trim(),
         status: 'PENDING',
         streak: 0,
-        created_at: createdAt
+        created_at: new Date().toISOString().slice(0, 10)
       };
 
       try {
@@ -1497,13 +1391,6 @@
         const meta = SUBJECT_META[subj] || { label: subj, publisher: '' };
         const stg = kp ? (STAGE_LABELS[kp.stage] || kp.stage) : '';
         const kpTitle = kp ? `${kp.chapter}｜${kp.kp_name}` : m.kp_id;
-        const ansInfo = (m.student_answer || m.correct_answer)
-          ? ` ｜ 作答：<strong>${m.student_answer || '未填'}</strong> → 正解：<strong>${m.correct_answer || '未填'}</strong>`
-          : '';
-        const tagsInfo = (Array.isArray(m.cap_tags) && m.cap_tags.length > 0)
-          ? ` ｜ 標籤：${m.cap_tags.join('、')}`
-          : '';
-
         return `
           <div class="card item-row">
             <div style="min-width:0;flex:1;">
@@ -1516,7 +1403,7 @@
               <div class="check-q">${kpTitle}</div>
               <div class="summary-text" style="margin-bottom:4px;">錯題紀錄：${m.question_text}</div>
               <div class="chapter-text">
-                錯因：<strong>${m.error_reason}</strong>${ansInfo}${tagsInfo}
+                錯因：<strong>${m.error_reason}</strong>
                 ${m.student_note ? ` ｜ 備忘：<span style="color:#1d4ed8;">${m.student_note}</span>` : ''}
               </div>
             </div>
@@ -1566,21 +1453,7 @@
       }).join('');
     }
 
-    function getVariantsForMistake(m, kp) {
-      if (m && Array.isArray(m.variants_json) && m.variants_json.length > 0) {
-        return m.variants_json;
-      }
-      return kp && Array.isArray(kp.variants) ? kp.variants : [];
-    }
-
     function openPracticeModal(mistakeId) {
-      const m = state.mistakes.find(item => item.id === mistakeId);
-      const kp = m ? findKPById(m.kp_id) : null;
-      const variants = getVariantsForMistake(m, kp);
-      if (!m || !kp || variants.length === 0) {
-        alert('此知識點目前尚未建立變式題庫。');
-        return;
-      }
       activePracticeMistakeId = mistakeId;
       renderPracticeModal();
       document.getElementById('practice-modal').classList.remove('hidden');
@@ -1596,13 +1469,11 @@
       const m = state.mistakes.find(item => item.id === activePracticeMistakeId);
       if (!m) return;
       const kp = findKPById(m.kp_id);
-      const variants = getVariantsForMistake(m, kp);
-      if (!kp || variants.length === 0) return;
-
+      if (!kp || !kp.variants || kp.variants.length === 0) return;
       const meta = SUBJECT_META[kp.subject] || { label: kp.subject, publisher: '' };
       const stg = STAGE_LABELS[kp.stage] || kp.stage;
-      const variantIndex = m.streak % variants.length;
-      const variant = variants[variantIndex];
+      const variantIndex = m.streak % kp.variants.length;
+      const variant = kp.variants[variantIndex];
 
       document.getElementById('modal-badge').textContent = `${TERM_LABELS[kp.term] || kp.term} ${stg}・${meta.label}（${meta.publisher}）・${kp.chapter}`;
       document.getElementById('modal-kp-title').textContent = kp.kp_name;
@@ -1623,12 +1494,9 @@
 
     async function submitVariantAnswer(chosenIdx) {
       const m = state.mistakes.find(item => item.id === activePracticeMistakeId);
-      const kp = m ? findKPById(m.kp_id) : null;
-      const variants = getVariantsForMistake(m, kp);
-      if (!m || !kp || variants.length === 0) return;
-
-      const variantIndex = m.streak % variants.length;
-      const variant = variants[variantIndex];
+      const kp = findKPById(m.kp_id);
+      const variantIndex = m.streak % kp.variants.length;
+      const variant = kp.variants[variantIndex];
       const isCorrect = chosenIdx === variant.answer;
 
       const fb = document.getElementById('modal-feedback');
@@ -1660,30 +1528,17 @@
       document.getElementById('modal-streak').textContent = `${m.streak} / 2 題`;
 
       setSyncBadge('', '更新雲端燈號...');
-      const nowIso = new Date().toISOString();
-      const variantId = `${m.id}-v${variantIndex + 1}`;
+      const { error } = await sb
+        .from('mistake_records')
+        .update({
+          status: m.status,
+          streak: m.streak,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', m.id);
 
-      const [recRes, varRes] = await Promise.all([
-        sb.from('mistake_records')
-          .update({
-            status: m.status,
-            streak: m.streak,
-            updated_at: nowIso
-          })
-          .eq('id', m.id),
-        sb.from('mistake_variants')
-          .upsert({
-            variant_id: variantId,
-            mistake_id: m.id,
-            variant_payload: variant,
-            is_correct: isCorrect,
-            attempt_count: m.streak,
-            updated_at: nowIso
-          })
-      ]);
-
-      if (recRes.error || varRes.error) {
-        console.error(recRes.error || varRes.error);
+      if (error) {
+        console.error(error);
         setSyncBadge('err', '⚠️ 更新失敗');
       } else {
         setSyncBadge('ok', '☁️ 已同步雲端');

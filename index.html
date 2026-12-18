@@ -940,12 +940,65 @@
         termLoadError = '';
         return termCache[term];
       }
+
+      const { data: kpRows, error: kpErr } = await sb
+        .from('knowledge_points')
+        .select('*')
+        .eq('term', term)
+        .eq('is_active', true)
+        .order('kp_id', { ascending: true });
+
+      if (!kpErr && Array.isArray(kpRows) && kpRows.length > 0) {
+        const kpIds = kpRows.map(r => r.kp_id);
+        const { data: qRows, error: qErr } = await sb
+          .from('question_items')
+          .select('*')
+          .in('kp_id', kpIds)
+          .order('sort_order', { ascending: true });
+
+        if (!qErr) {
+          const qByKp = {};
+          for (const q of (qRows || [])) {
+            if (!qByKp[q.kp_id]) qByKp[q.kp_id] = { check: null, variants: [] };
+            const itemObj = {
+              q: q.q,
+              options: Array.isArray(q.options) ? q.options : [],
+              answer: Number(q.answer ?? 0),
+              explain: q.explain || ''
+            };
+            if (q.q_type === 'check') {
+              qByKp[q.kp_id].check = itemObj;
+            } else {
+              qByKp[q.kp_id].variants.push(itemObj);
+            }
+          }
+
+          const assembled = kpRows.map(k => ({
+            kp_id: k.kp_id,
+            term: k.term,
+            stage: k.stage,
+            subject: k.subject,
+            chapter: k.chapter,
+            kp_name: k.kp_name,
+            summary: k.summary || '',
+            tip: k.tip || '',
+            check: qByKp[k.kp_id]?.check || { q: '', options: [], answer: 0, explain: '' },
+            variants: qByKp[k.kp_id]?.variants || []
+          }));
+
+          termCache[term] = assembled;
+          termLoadError = '';
+          return assembled;
+        }
+      }
+
+      // Fallback：若 Supabase 尚未有該學期資料，改讀本機／GitHub 的 JSON 檔
       const fileName = `./questions-${term}.json`;
       const res = await fetch(fileName, { cache: 'no-store' });
       if (!res.ok) {
         if (res.status === 404) {
           termCache[term] = [];
-          termLoadError = `尚未偵測到 ${TERM_LABELS[term]} 的題庫檔（questions-${term}.json）。日後建置完成並上傳至 GitHub 根目錄後即可自動載入。`;
+          termLoadError = `尚未偵測到 ${TERM_LABELS[term]} 的題庫資料。`;
           return [];
         }
         throw new Error(`無法載入 ${fileName}（狀態碼 ${res.status}）`);

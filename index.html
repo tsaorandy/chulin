@@ -724,8 +724,8 @@
             <span id="sync-status-badge" class="sync-badge">連線同步中...</span>
             <span id="learner-profile-badge" class="sync-badge">學習者：學生帳號（PIN 鎖定）</span>
           </div>
-          <h1 id="header-main-title" class="site-title">竹林中學國中部（七上 7A）</h1>
-          <p class="site-subtitle">新北市永和區｜課前微預習 × 平時考錯題追蹤 × 段考弱點變式題特訓（僅供個人學習）</p>
+          <h1 id="header-main-title" class="site-title">國中部（七上 7A）</h1>
+          <p class="site-subtitle">課前微預習 × 平時考錯題追蹤 × 段考弱點變式題特訓（僅供個人學習）</p>
         </div>
         <div class="header-actions">
           <button type="button" class="btn-subtle" onclick="openPinModal(true)">切換／鎖定 PIN</button>
@@ -1258,7 +1258,7 @@
       });
 
       const stageText = currentStage === 'ALL' ? '' : STAGE_LABELS[currentStage];
-      document.getElementById('header-main-title').textContent = `竹林中學國中部（${TERM_LABELS[currentTerm]}${stageText ? '・' + stageText : ''}）`;
+      document.getElementById('header-main-title').textContent = `國中部（${TERM_LABELS[currentTerm]}${stageText ? '・' + stageText : ''}）`;
       document.getElementById('stat-kp-label').textContent = `${TERM_LABELS[currentTerm]}${stageText}知識點`;
       document.getElementById('stat-total-kp').textContent = termKPs.length;
       document.getElementById('stat-red').textContent = termMistakes.filter(m => m.status === 'PENDING').length;

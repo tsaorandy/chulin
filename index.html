@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>國中個人化預習與段考弱點複習平台</title>
+  <title>個人化預習與段考弱點複習平台</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -724,7 +724,7 @@
             <span id="sync-status-badge" class="sync-badge">連線同步中...</span>
             <span id="learner-profile-badge" class="sync-badge">學習者：學生帳號（PIN 鎖定）</span>
           </div>
-          <h1 id="header-main-title" class="site-title">國中部（七上 7A）</h1>
+          <h1 id="header-main-title" class="site-title">個人化預習與段考弱點複習平台（七上 7A）</h1>
           <p class="site-subtitle">課前微預習 × 平時考錯題追蹤 × 段考弱點變式題特訓（僅供個人學習）</p>
         </div>
         <div class="header-actions">
@@ -856,7 +856,7 @@
       <!-- 分頁 3：段考弱點特訓 -->
       <section id="section-review" class="hidden">
         <div class="notice-box notice-amber">
-          <strong>過關規則：</strong>針對平時考錯過的知識點，系統會抽取同觀念的「變式題」。<strong>連續答對 2 次</strong>即可從 🔴 紅燈／🟡 黃燈升級為 <strong>🟢 綠燈已精熟</strong>；若答錯則連對次數歸零重置。
+          <strong>間隔重複規則（避免短期記憶硬背）：</strong>第 1 次答對 → 升級為 <strong>🟡 黃燈（隔天 +1 天再考）</strong>；到期後答對 → 再排 <strong>+3 天後複習</strong>；第 3 次到期答對才正式升級為 <strong>🟢 綠燈已精熟</strong>。若答錯則重置為 🔴 紅燈並立即排入今日複習（同時附註核心口訣）。
         </div>
         <div id="review-list" class="stack-list"></div>
       </section>
@@ -1203,6 +1203,8 @@
           student_note: row.student_note || '',
           status: row.status || 'PENDING',
           streak: Number(row.streak || 0),
+          next_review_at: row.next_review_at || '',
+          last_reviewed_at: row.last_reviewed_at || '',
           created_at: row.created_at || ''
         }));
 
@@ -1258,7 +1260,7 @@
       });
 
       const stageText = currentStage === 'ALL' ? '' : STAGE_LABELS[currentStage];
-      document.getElementById('header-main-title').textContent = `國中部（${TERM_LABELS[currentTerm]}${stageText ? '・' + stageText : ''}）`;
+      document.getElementById('header-main-title').textContent = `個人化預習與段考弱點複習平台（${TERM_LABELS[currentTerm]}${stageText ? '・' + stageText : ''}）`;
       document.getElementById('stat-kp-label').textContent = `${TERM_LABELS[currentTerm]}${stageText}知識點`;
       document.getElementById('stat-total-kp').textContent = termKPs.length;
       document.getElementById('stat-red').textContent = termMistakes.filter(m => m.status === 'PENDING').length;
@@ -1421,7 +1423,9 @@
         student_note: document.getElementById('form-student-note').value.trim(),
         status: 'PENDING',
         streak: 0,
-        created_at: new Date().toISOString().slice(0, 10)
+        next_review_at: getTodayISO(),
+        last_reviewed_at: '',
+        created_at: getTodayISO()
       };
 
       try {
@@ -1447,6 +1451,34 @@
         btn.disabled = false;
         btn.textContent = '＋ 儲存至雲端弱點清單';
       }
+    }
+
+
+    function getTodayISO() {
+      const d = new Date();
+      const tzOffset = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - tzOffset).toISOString().slice(0, 10);
+    }
+
+    function addDaysISO(baseDateStr, days) {
+      const d = new Date((baseDateStr || getTodayISO()) + 'T00:00:00');
+      d.setDate(d.getDate() + days);
+      const tzOffset = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - tzOffset).toISOString().slice(0, 10);
+    }
+
+    function isDueForReview(m) {
+      if (m.status === 'MASTERED') return false;
+      if (!m.next_review_at) return true;
+      return m.next_review_at <= getTodayISO();
+    }
+
+    function getDueBadgeHtml(m) {
+      if (m.status === 'MASTERED') return '<span class="stage-tag" style="background:#ecfdf5;color:#047857;border-color:#a7f3d0;">已精熟</span>';
+      if (!m.next_review_at || m.next_review_at <= getTodayISO()) {
+        return '<span class="stage-tag" style="background:#fef2f2;color:#b91c1c;border-color:#fecaca;">⏰ 今日到期</span>';
+      }
+      return `<span class="stage-tag">下次複習：${m.next_review_at}</span>`;
     }
 
     function getStatusPill(status) {
@@ -1475,6 +1507,7 @@
             <div style="min-width:0;flex:1;">
               <div class="card-meta-top">
                 ${getStatusPill(m.status)}
+                ${getDueBadgeHtml(m)}
                 ${stg ? `<span class="stage-tag">${stg}</span>` : ''}
                 <span class="subj-tag">${meta.label}（${meta.publisher}）</span>
                 <span class="chapter-text">${m.quiz_title}（${m.created_at}）</span>
@@ -1497,7 +1530,12 @@
     function renderReviewList() {
       const container = document.getElementById('review-list');
       const priority = { PENDING: 1, REVIEWING: 2, MASTERED: 3 };
-      const filtered = getFilteredMistakes().sort((a, b) => priority[a.status] - priority[b.status]);
+      const filtered = getFilteredMistakes().sort((a, b) => {
+        const dueA = isDueForReview(a) ? 0 : 1;
+        const dueB = isDueForReview(b) ? 0 : 1;
+        if (dueA !== dueB) return dueA - dueB;
+        return priority[a.status] - priority[b.status];
+      });
 
       if (filtered.length === 0) {
         container.innerHTML = '<div class="card" style="text-align:center;color:#64748b;font-size:13px;">目前此篩選條件下沒有待複習的弱點項目！</div>';
@@ -1517,9 +1555,10 @@
             <div style="min-width:0;flex:1;">
               <div class="card-meta-top">
                 ${getStatusPill(m.status)}
+                ${getDueBadgeHtml(m)}
                 ${stg ? `<span class="stage-tag">${stg}</span>` : ''}
                 <span class="subj-tag">${meta.label}（${meta.publisher}）</span>
-                <span class="chapter-text">變式題連對進度：<strong>${m.streak} / 2</strong></span>
+                <span class="chapter-text">間隔重複進度：<strong>${m.streak} / 3</strong></span>
               </div>
               <h3 class="kp-title" style="margin-top:2px;margin-bottom:4px;">${kpTitle}</h3>
               <p class="summary-text" style="margin-bottom:0;font-size:13px;">原錯題（${m.quiz_title}）：${m.question_text}</p>
@@ -1556,7 +1595,7 @@
 
       document.getElementById('modal-badge').textContent = `${TERM_LABELS[kp.term] || kp.term} ${stg}・${meta.label}（${meta.publisher}）・${kp.chapter}`;
       document.getElementById('modal-kp-title').textContent = kp.kp_name;
-      document.getElementById('modal-streak').textContent = `${m.streak} / 2 題`;
+      document.getElementById('modal-streak').textContent = `${m.streak} / 3 階段`;
       document.getElementById('modal-variant-label').textContent = `變式練習第 ${variantIndex + 1} 題`;
       document.getElementById('modal-question').textContent = variant.q;
 
@@ -1582,29 +1621,43 @@
       const nextBtn = document.getElementById('modal-next-btn');
       fb.classList.remove('hidden', 'feedback-ok', 'feedback-warn', 'feedback-err');
 
+      const today = getTodayISO();
+      m.last_reviewed_at = today;
+
       if (isCorrect) {
         m.streak += 1;
-        if (m.streak >= 2) {
+        if (m.streak >= 3) {
           m.status = 'MASTERED';
+          m.next_review_at = '';
           fb.classList.add('feedback-ok');
-          fb.innerHTML = `<strong>🎉 恭喜過關！連續答對 2 題，已轉為「🟢 綠燈已精熟」！</strong><br><span style="font-size:12px;">${variant.explain}</span>`;
+          fb.innerHTML = `<strong>🎉 恭喜真正精熟！已通過間隔重複考驗，轉為「🟢 綠燈已精熟」！</strong><br><span style="font-size:12px;">${variant.explain}</span>`;
+          nextBtn.classList.add('hidden');
+        } else if (m.streak === 2) {
+          m.status = 'REVIEWING';
+          m.next_review_at = addDaysISO(today, 3);
+          fb.classList.add('feedback-warn');
+          fb.innerHTML = `<strong>✅ 答對第 2 階段！</strong> 為了避免短期記憶，系統排定 <strong>3 天後（${m.next_review_at}）</strong> 再複習一次，過關就升級綠燈！<br><span style="font-size:12px;">${variant.explain}</span>`;
           nextBtn.classList.add('hidden');
         } else {
           m.status = 'REVIEWING';
+          m.next_review_at = addDaysISO(today, 1);
           fb.classList.add('feedback-warn');
-          fb.innerHTML = `<strong>✅ 答對第 1 題！狀態升級為「🟡 黃燈複習中」，再對 1 題即可轉綠燈！</strong><br><span style="font-size:12px;">${variant.explain}</span>`;
+          fb.innerHTML = `<strong>✅ 答對第 1 階段！</strong> 狀態升級為「🟡 黃燈複習中」，系統排定 <strong>明天（${m.next_review_at}）</strong> 再考一次！<br><span style="font-size:12px;">${variant.explain}</span>`;
           nextBtn.classList.remove('hidden');
+          nextBtn.classList.add('hidden');
         }
       } else {
         m.streak = 0;
         m.status = 'PENDING';
+        m.next_review_at = today;
+        const tipLine = kp.tip ? `<br><span style="font-size:12px;color:#92400e;"><strong>💡 核心口訣：</strong>${kp.tip}</span>` : '';
         fb.classList.add('feedback-err');
-        fb.innerHTML = `<strong>❌ 答錯了，連對次數歸零重置為「🔴 紅燈待複習」。</strong><br><span style="font-size:12px;">解析：${variant.explain}</span>`;
+        fb.innerHTML = `<strong>❌ 答錯了，進度歸零重置為「🔴 紅燈待複習」（今日可再挑戰）。</strong><br><span style="font-size:12px;">解析：${variant.explain}</span>${tipLine}`;
         nextBtn.classList.remove('hidden');
       }
 
       updateStats();
-      document.getElementById('modal-streak').textContent = `${m.streak} / 2 題`;
+      document.getElementById('modal-streak').textContent = `${m.streak} / 3 階段`;
 
       setSyncBadge('', '更新雲端燈號...');
       const { error } = await sb
@@ -1612,6 +1665,8 @@
         .update({
           status: m.status,
           streak: m.streak,
+          next_review_at: m.next_review_at || null,
+          last_reviewed_at: m.last_reviewed_at || null,
           updated_at: new Date().toISOString()
         })
         .eq('id', m.id);

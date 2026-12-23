@@ -171,11 +171,23 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      width: 100%;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: box-shadow 0.15s ease, transform 0.15s ease;
     }
 
     .stat-box.red { border-color: var(--red-bd); }
     .stat-box.amber { border-color: var(--amber-bd); }
     .stat-box.green { border-color: var(--green-bd); }
+    .stat-box:hover { box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12); transform: translateY(-1px); }
+    .stat-box:focus-visible { outline: 3px solid var(--blue-dark); outline-offset: 2px; }
+    .stat-box.active { outline: 2px solid var(--blue-dark); outline-offset: 1px; }
+    .stat-box.red.active { outline-color: var(--red-tx); }
+    .stat-box.amber.active { outline-color: var(--amber-tx); }
+    .stat-box.green.active { outline-color: var(--green-tx); }
 
     .stat-label {
       font-size: 12px;
@@ -194,6 +206,16 @@
     .stat-box.red .stat-num { color: var(--red-tx); }
     .stat-box.amber .stat-num { color: var(--amber-tx); }
     .stat-box.green .stat-num { color: var(--green-tx); }
+
+    .quick-filter-empty {
+      padding: 22px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .quick-filter-empty p {
+      margin: 0 0 12px;
+    }
 
     .tabs-bar {
       display: grid;
@@ -739,22 +761,22 @@
     <div class="stats-strip">
       <div class="container">
         <div class="stats-grid">
-          <div class="stat-box">
+          <button type="button" id="stat-card-all" class="stat-box active" aria-pressed="true" onclick="setQuickStatusFilter('ALL')">
             <span id="stat-kp-label" class="stat-label">本學期知識點</span>
             <span id="stat-total-kp" class="stat-num">0</span>
-          </div>
-          <div class="stat-box red">
+          </button>
+          <button type="button" id="stat-card-pending" class="stat-box red" aria-pressed="false" onclick="setQuickStatusFilter('PENDING')">
             <span class="stat-label">🔴 紅燈待複習</span>
             <span id="stat-red" class="stat-num">0</span>
-          </div>
-          <div class="stat-box amber">
+          </button>
+          <button type="button" id="stat-card-reviewing" class="stat-box amber" aria-pressed="false" onclick="setQuickStatusFilter('REVIEWING')">
             <span class="stat-label">🟡 黃燈複習中</span>
             <span id="stat-yellow" class="stat-num">0</span>
-          </div>
-          <div class="stat-box green">
+          </button>
+          <button type="button" id="stat-card-mastered" class="stat-box green" aria-pressed="false" onclick="setQuickStatusFilter('MASTERED')">
             <span class="stat-label">🟢 綠燈已精熟</span>
             <span id="stat-green" class="stat-num">0</span>
-          </div>
+          </button>
         </div>
       </div>
     </div>
@@ -1000,6 +1022,7 @@
     let currentTerm = '7A';
     let currentStage = 'ALL';
     let currentSubject = 'ALL';
+    let currentMistakeStatusFilter = 'ALL';
     let termLoadError = '';
     let currentUserId = 'student-01';
     let authUser = null;
@@ -1451,6 +1474,7 @@
 
     function getFilteredMistakes() {
       return state.mistakes.filter(m => {
+        if (currentMistakeStatusFilter !== 'ALL' && m.status !== currentMistakeStatusFilter) return false;
         const kpTerm = extractTermFromKpId(m.kp_id);
         if (kpTerm !== currentTerm) return false;
         const kp = findKPById(m.kp_id);
@@ -1478,6 +1502,35 @@
       document.getElementById('stat-red').textContent = termMistakes.filter(m => m.status === 'PENDING').length;
       document.getElementById('stat-yellow').textContent = termMistakes.filter(m => m.status === 'REVIEWING').length;
       document.getElementById('stat-green').textContent = termMistakes.filter(m => m.status === 'MASTERED').length;
+
+      [
+        ['stat-card-all', 'ALL'],
+        ['stat-card-pending', 'PENDING'],
+        ['stat-card-reviewing', 'REVIEWING'],
+        ['stat-card-mastered', 'MASTERED']
+      ].forEach(([id, filter]) => {
+        const card = document.getElementById(id);
+        const active = currentMistakeStatusFilter === filter;
+        card.classList.toggle('active', active);
+        card.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    function setQuickStatusFilter(status) {
+      if (status === 'ALL' || currentMistakeStatusFilter === status) {
+        currentMistakeStatusFilter = 'ALL';
+      } else {
+        currentMistakeStatusFilter = status;
+      }
+
+      renderAll();
+      switchTab('review');
+      requestAnimationFrame(() => {
+        const list = document.getElementById('review-list');
+        const header = document.querySelector('.site-header');
+        const top = list.getBoundingClientRect().top + window.scrollY - header.offsetHeight - 12;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      });
     }
 
     function switchTab(tab) {
@@ -1734,12 +1787,30 @@
       return '<span class="pill-green">🟢 綠燈已精熟</span>';
     }
 
+    function getEmptyMistakeListHtml(defaultMessage) {
+      if (currentMistakeStatusFilter === 'ALL') {
+        return `<div class="card" style="text-align:center;color:#64748b;font-size:13px;">${defaultMessage}</div>`;
+      }
+
+      const statusLabels = {
+        PENDING: '紅燈待複習',
+        REVIEWING: '黃燈複習中',
+        MASTERED: '綠燈已精熟'
+      };
+      return `
+        <div class="card quick-filter-empty">
+          <p>目前篩選範圍沒有「${statusLabels[currentMistakeStatusFilter]}」題目。</p>
+          <button type="button" class="btn-primary" onclick="setQuickStatusFilter('ALL')">顯示全部</button>
+        </div>
+      `;
+    }
+
     function renderMistakeHistory() {
       const container = document.getElementById('mistake-history-list');
       const filtered = getFilteredMistakes();
 
       if (filtered.length === 0) {
-        container.innerHTML = '<div class="card" style="text-align:center;color:#64748b;font-size:13px;">目前此篩選條件下尚無錯題紀錄。</div>';
+        container.innerHTML = getEmptyMistakeListHtml('目前此篩選條件下尚無錯題紀錄。');
         return;
       }
 
@@ -1785,7 +1856,7 @@
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = '<div class="card" style="text-align:center;color:#64748b;font-size:13px;">目前此篩選條件下沒有待複習的弱點項目！</div>';
+        container.innerHTML = getEmptyMistakeListHtml('目前此篩選條件下沒有待複習的弱點項目！');
         return;
       }
 

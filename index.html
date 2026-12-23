@@ -1073,6 +1073,31 @@
       return parts.length >= 2 && TERM_LABELS[parts[1]] ? parts[1] : '7A';
     }
 
+    function normalizeOptions(raw) {
+      if (Array.isArray(raw)) return raw;
+      if (typeof raw === 'string') {
+        try {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+      return [];
+    }
+
+    function normalizeAnswer(raw) {
+      if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+      if (typeof raw === 'string') {
+        const trimmed = raw.trim().toUpperCase();
+        const letterMap = { A: 0, B: 1, C: 2, D: 3 };
+        if (trimmed in letterMap) return letterMap[trimmed];
+        const num = Number(trimmed);
+        if (Number.isFinite(num)) return num;
+      }
+      return 0;
+    }
+
     async function loadTermQuestions(term) {
       if (termCache[term]) {
         termLoadError = '';
@@ -1106,35 +1131,29 @@
 
       const itemsByKp = {};
       (items || []).forEach(row => {
-        if (!itemsByKp[row.kp_id]) {
-          itemsByKp[row.kp_id] = { check: null, variants: [] };
-        }
-        let parsedOptions = [];
-        if (Array.isArray(row.options)) {
-          parsedOptions = row.options;
-        } else if (typeof row.options === 'string') {
-          try {
-            parsedOptions = JSON.parse(row.options);
-          } catch (_) {
-            parsedOptions = [];
-          }
-        }
+        const kpId = row.kp_id ?? row.knowledge_point_id;
+        if (!kpId) return;
+        if (!itemsByKp[kpId]) itemsByKp[kpId] = { check: null, variants: [] };
+
         const qObj = {
-          q: row.question_text ?? row.q ?? '',
-          options: parsedOptions,
-          answer: Number(row.answer),
-          explain: row.explain || ''
+          q: row.q ?? row.question_text ?? row.question ?? row.prompt ?? row.stem ?? '',
+          options: normalizeOptions(row.options ?? row.choices ?? row.option_list),
+          answer: normalizeAnswer(row.answer ?? row.correct_answer ?? row.answer_index),
+          explain: row.explain ?? row.explanation ?? row.reason ?? '',
+          sort_order: Number(row.sort_order ?? row.order_index ?? 0)
         };
-        const qType = row.item_type || row.type || 'variant';
+
+        const qType = String(row.q_type ?? row.item_type ?? row.type ?? row.kind ?? 'variant').toLowerCase();
         if (qType === 'check') {
-          itemsByKp[row.kp_id].check = qObj;
+          itemsByKp[kpId].check = qObj;
         } else {
-          itemsByKp[row.kp_id].variants.push(qObj);
+          itemsByKp[kpId].variants.push(qObj);
         }
       });
 
       const merged = kps.map(kp => {
-        const bundle = itemsByKp[kp.kp_id] || {};
+        const bundle = itemsByKp[kp.kp_id] || { check: null, variants: [] };
+        const sortedVariants = [...bundle.variants].sort((a, b) => a.sort_order - b.sort_order);
         return {
           ...kp,
           check: kp.check || bundle.check || {
@@ -1145,7 +1164,7 @@
           },
           variants: Array.isArray(kp.variants) && kp.variants.length > 0
             ? kp.variants
-            : (bundle.variants || [])
+            : sortedVariants
         };
       });
 
@@ -1384,6 +1403,7 @@
           updateStats();
           setSyncBadge('', '儲存預習進度...');
           const { error } = await sb.from('preview_progress').upsert({
+            user_id: currentUserId,
             kp_id: kpId,
             completed: true,
             updated_at: new Date().toISOString()
@@ -1643,7 +1663,6 @@
           m.next_review_at = addDaysISO(today, 1);
           fb.classList.add('feedback-warn');
           fb.innerHTML = `<strong>✅ 答對第 1 階段！</strong> 狀態升級為「🟡 黃燈複習中」，系統排定 <strong>明天（${m.next_review_at}）</strong> 再考一次！<br><span style="font-size:12px;">${variant.explain}</span>`;
-          nextBtn.classList.remove('hidden');
           nextBtn.classList.add('hidden');
         }
       } else {

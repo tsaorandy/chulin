@@ -723,11 +723,14 @@
             <span class="badge-mvp">Supabase 雲端題庫版</span>
             <span id="sync-status-badge" class="sync-badge">連線同步中...</span>
             <span id="learner-profile-badge" class="sync-badge">學習者：學生帳號（PIN 鎖定）</span>
+            <span id="auth-status-badge" class="sync-badge">檢查登入狀態...</span>
           </div>
           <h1 id="header-main-title" class="site-title">個人化預習與段考弱點複習平台（七上 7A）</h1>
           <p class="site-subtitle">課前微預習 × 平時考錯題追蹤 × 段考弱點變式題特訓（僅供個人學習）</p>
         </div>
         <div class="header-actions">
+          <button type="button" id="auth-login-button" class="btn-subtle" onclick="openAuthModal()">登入雲端</button>
+          <button type="button" id="auth-logout-button" class="btn-subtle hidden" onclick="handleAuthLogout()">登出</button>
           <button type="button" class="btn-subtle" onclick="openPinModal(true)">切換／鎖定 PIN</button>
         </div>
       </div>
@@ -912,7 +915,7 @@
       </p>
       <form id="pin-form" onsubmit="handlePinSubmit(event)" class="form-grid" style="grid-template-columns:minmax(0, 1fr);">
         <div class="field-group">
-          <label class="field-label" for="pin-user-id">學習者代號（user_id）</label>
+          <label class="field-label" for="pin-user-id">本機學習者代號（PIN 畫面鎖定）</label>
           <input id="pin-user-id" type="text" class="field-control" required value="student-01" />
         </div>
         <div class="field-group">
@@ -927,6 +930,34 @@
     </div>
   </div>
 
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-panel" style="max-width:400px;">
+      <div class="modal-top">
+        <div>
+          <span class="subj-tag">Supabase 帳號</span>
+          <h3 id="auth-modal-title" class="kp-title" style="margin-top:6px;">登入雲端同步</h3>
+        </div>
+        <button type="button" class="modal-close" onclick="closeAuthModal()" aria-label="關閉">&times;</button>
+      </div>
+      <p class="form-desc" style="margin-bottom:10px;">登入後，課前預習進度會依 Supabase 帳號隔離並同步；未登入的訪客進度只保存在此瀏覽器，不會自動併入帳號。</p>
+      <form id="auth-form" onsubmit="handleAuthLogin(event)" class="form-grid" style="grid-template-columns:minmax(0, 1fr);">
+        <div class="field-group">
+          <label class="field-label" for="auth-email">電子郵件</label>
+          <input id="auth-email" type="email" class="field-control" autocomplete="username" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="auth-password">密碼</label>
+          <input id="auth-password" type="password" class="field-control" autocomplete="current-password" required />
+        </div>
+        <div id="auth-message" class="feedback-box hidden"></div>
+        <div class="modal-actions" style="margin-top:6px;">
+          <button type="submit" class="btn-primary">登入</button>
+          <button type="button" class="btn-secondary" onclick="handleAuthSignUp()">建立帳號</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     // Supabase 雲端連線設定
     const SUPABASE_URL = 'https://trdofztxgjlvgrnanlpd.supabase.co';
@@ -936,6 +967,7 @@
     // 簡易個人 PIN 驗證設定（若要變更 PIN，可修改預設值或透過視窗重新設定）
     const PIN_STORAGE_KEY = 'jhu_pin_hash_v1';
     const SESSION_UNLOCK_KEY = 'jhu_session_unlocked_v1';
+    const PREVIEW_PROGRESS_CACHE_KEY = 'jhu_preview_progress_v1';
     const DEFAULT_PIN_PLAIN = '1234';
 
     const TERM_LABELS = {
@@ -970,6 +1002,7 @@
     let currentSubject = 'ALL';
     let termLoadError = '';
     let currentUserId = 'student-01';
+    let authUser = null;
     let activePracticeMistakeId = null;
 
     let state = {
@@ -1005,6 +1038,131 @@
     function closePinModal() {
       if (!isSessionUnlocked()) return;
       document.getElementById('pin-modal').classList.add('hidden');
+    }
+
+    function updateAuthStatus(user) {
+      authUser = user || null;
+      const badge = document.getElementById('auth-status-badge');
+      badge.textContent = authUser
+        ? `雲端帳號：${authUser.email || authUser.id}`
+        : '未登入（預習使用本機暫存）';
+      badge.classList.toggle('ok', Boolean(authUser));
+      badge.classList.toggle('err', !authUser);
+      document.getElementById('auth-login-button').classList.toggle('hidden', Boolean(authUser));
+      document.getElementById('auth-logout-button').classList.toggle('hidden', !authUser);
+    }
+
+    function showAuthMessage(message, isError = true) {
+      const box = document.getElementById('auth-message');
+      box.textContent = message;
+      box.classList.toggle('hidden', !message);
+      box.classList.toggle('feedback-err', isError);
+      box.classList.toggle('feedback-ok', !isError);
+    }
+
+    async function checkAuthSession() {
+      const { data: sessionData, error: sessionError } = await sb.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session) {
+        updateAuthStatus(null);
+        return null;
+      }
+
+      const { data: userData, error: userError } = await sb.auth.getUser();
+      if (userError) throw userError;
+      updateAuthStatus(userData.user);
+      return userData.user;
+    }
+
+    function openAuthModal() {
+      showAuthMessage('');
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    async function handleAuthLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      showAuthMessage('');
+
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+
+        updateAuthStatus(data.user);
+        document.getElementById('auth-password').value = '';
+        closeAuthModal();
+      } catch (error) {
+        console.error(error);
+        showAuthMessage('登入失敗：' + (error.message || '請檢查網路或帳號資訊。'));
+      }
+    }
+
+    async function handleAuthSignUp() {
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      if (!email || !password) {
+        showAuthMessage('請先輸入電子郵件與密碼。');
+        return;
+      }
+
+      showAuthMessage('');
+      try {
+        const { data, error } = await sb.auth.signUp({ email, password });
+        if (error) throw error;
+
+        if (!data.session) {
+          showAuthMessage('帳號已建立。請依確認信完成驗證，再登入同步。', false);
+          return;
+        }
+
+        updateAuthStatus(data.user);
+        document.getElementById('auth-password').value = '';
+        closeAuthModal();
+      } catch (error) {
+        console.error(error);
+        showAuthMessage('建立帳號失敗：' + (error.message || '請檢查網路或帳號設定。'));
+      }
+    }
+
+    async function handleAuthLogout() {
+      try {
+        const { error } = await sb.auth.signOut();
+        if (error) throw error;
+
+        updateAuthStatus(null);
+      } catch (error) {
+        console.error(error);
+        showCloudError('登出失敗：' + (error.message || '請稍後重試。'));
+      }
+    }
+
+    function getPreviewProgressCacheKey(userId) {
+      return `${PREVIEW_PROGRESS_CACHE_KEY}:${userId || 'guest'}`;
+    }
+
+    function readPreviewProgressCache(userId) {
+      try {
+        const raw = localStorage.getItem(getPreviewProgressCacheKey(userId));
+        if (!raw) return [];
+        const values = JSON.parse(raw);
+        if (!Array.isArray(values)) throw new Error('預習暫存資料不是陣列');
+        return Array.from(new Set(values.filter(value => typeof value === 'string')));
+      } catch (error) {
+        console.error('讀取本機預習暫存失敗：', error);
+        return [];
+      }
+    }
+
+    function writePreviewProgressCache(userId, kpIds) {
+      localStorage.setItem(
+        getPreviewProgressCacheKey(userId),
+        JSON.stringify(Array.from(new Set(kpIds)))
+      );
     }
 
     async function handlePinSubmit(e) {
@@ -1156,12 +1314,7 @@
         const sortedVariants = [...bundle.variants].sort((a, b) => a.sort_order - b.sort_order);
         return {
           ...kp,
-          check: kp.check || bundle.check || {
-            q: '尚未設定預習檢核題',
-            options: ['選項 A', '選項 B'],
-            answer: 0,
-            explain: ''
-          },
+          check: kp.check || bundle.check || null,
           variants: Array.isArray(kp.variants) && kp.variants.length > 0
             ? kp.variants
             : sortedVariants
@@ -1195,23 +1348,55 @@
       setSyncBadge('', '連線同步中...');
       showCloudError('');
       try {
+        const user = await checkAuthSession();
         await detectAvailableTerms();
         await loadTermQuestions(currentTerm);
 
         const [prevRes, misRes] = await Promise.all([
-          sb.from('preview_progress').select('*'),
+          user
+            ? sb.from('preview_progress').select('*').eq('user_id', user.id)
+            : Promise.resolve({ data: [], error: null }),
           sb.from('mistake_records').select('*')
         ]);
 
-        if (prevRes.error) throw prevRes.error;
         if (misRes.error) throw misRes.error;
 
-        const prevRows = (prevRes.data || []).filter(row => !row.user_id || row.user_id === currentUserId);
         const misRows = (misRes.data || []).filter(row => !row.user_id || row.user_id === currentUserId);
 
-        state.completedPreviews = prevRows
-          .filter(row => row.completed)
-          .map(row => row.kp_id);
+        let previewSyncMessage = '';
+        if (!user) {
+          state.completedPreviews = readPreviewProgressCache(null);
+          previewSyncMessage = '尚未登入 Supabase 帳號；課前預習進度目前只保存在此瀏覽器。登入後會載入帳號進度，訪客暫存不會自動併入。';
+        } else if (prevRes.error) {
+          console.error(prevRes.error);
+          state.completedPreviews = readPreviewProgressCache(user.id);
+          previewSyncMessage = '讀取雲端預習進度失敗，已改用本機暫存：' + prevRes.error.message;
+        } else {
+          const remoteIds = (prevRes.data || [])
+            .filter(row => row.completed)
+            .map(row => row.kp_id);
+          const cachedIds = readPreviewProgressCache(user.id);
+          const pendingIds = cachedIds.filter(kpId => !remoteIds.includes(kpId));
+          state.completedPreviews = Array.from(new Set([...remoteIds, ...cachedIds]));
+
+          if (pendingIds.length > 0) {
+            const { error } = await sb.from('preview_progress').upsert(
+              pendingIds.map(kpId => ({
+                user_id: user.id,
+                kp_id: kpId,
+                completed: true,
+                updated_at: new Date().toISOString()
+              })),
+              { onConflict: 'user_id,kp_id' }
+            );
+            if (error) {
+              console.error(error);
+              previewSyncMessage = '同步本機預習暫存失敗：' + error.message;
+            }
+          }
+
+          writePreviewProgressCache(user.id, state.completedPreviews);
+        }
 
         state.mistakes = misRows.map(row => ({
           id: row.id,
@@ -1236,12 +1421,20 @@
         await loadTermQuestions(currentTerm);
 
         if (termLoadError) showCloudError(termLoadError);
-        setSyncBadge('ok', '☁️ 已連線雲端');
+        else if (previewSyncMessage) showCloudError(previewSyncMessage);
+        if (!user) {
+          setSyncBadge('', '本機預習暫存');
+        } else if (previewSyncMessage) {
+          setSyncBadge('err', '⚠️ 預習進度未完全同步');
+        } else {
+          setSyncBadge('ok', '☁️ 已連線雲端');
+        }
         populateKpDropdown();
         renderAll();
       } catch (err) {
         console.error(err);
         setSyncBadge('err', '⚠️ 連線異常');
+        state.completedPreviews = readPreviewProgressCache(authUser ? authUser.id : null);
         showCloudError('讀取 Supabase 題庫或雲端資料時發生問題（' + (err.message || '連線錯誤') + '）。請確認資料表 RLS 政策與權限設定。');
         populateKpDropdown();
         renderAll();
@@ -1373,15 +1566,17 @@
             <div class="tip-box">💡 ${kp.tip}</div>
 
             <div class="check-area">
-              <div class="check-q">📝 預習觀念小檢核：${kp.check.q}</div>
-              <div class="opt-list">
-                ${kp.check.options.map((opt, idx) => `
-                  <button type="button" class="opt-btn" onclick="answerPreviewCheck('${kp.kp_id}', ${idx})">
-                    ${String.fromCharCode(65 + idx)}. ${opt}
-                  </button>
-                `).join('')}
-              </div>
-              <div id="check-fb-${kp.kp_id}" class="feedback-box hidden"></div>
+              ${kp.check ? `
+                <div class="check-q">📝 預習觀念小檢核：${kp.check.q}</div>
+                <div class="opt-list">
+                  ${kp.check.options.map((opt, idx) => `
+                    <button type="button" class="opt-btn" onclick="answerPreviewCheck('${kp.kp_id}', ${idx})">
+                      ${String.fromCharCode(65 + idx)}. ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+                <div id="check-fb-${kp.kp_id}" class="feedback-box hidden"></div>
+              ` : '<div class="check-q">⚠️ 尚未設定預習檢核題，請檢查題庫資料。</div>'}
             </div>
           </div>
         `;
@@ -1390,7 +1585,7 @@
 
     async function answerPreviewCheck(kpId, chosenIdx) {
       const kp = findKPById(kpId);
-      if (!kp) return;
+      if (!kp || !kp.check) return;
       const fb = document.getElementById('check-fb-' + kpId);
       const isCorrect = chosenIdx === kp.check.answer;
 
@@ -1399,19 +1594,52 @@
         fb.classList.add('feedback-ok');
         fb.innerHTML = `<strong>🎉 答對了！</strong> ${kp.check.explain}`;
         if (!state.completedPreviews.includes(kpId)) {
+          let user = null;
+          let authCheckError = null;
+          try {
+            user = await checkAuthSession();
+          } catch (error) {
+            console.error(error);
+            authCheckError = error;
+          }
+
           state.completedPreviews.push(kpId);
           updateStats();
-          setSyncBadge('', '儲存預習進度...');
-          const { error } = await sb.from('preview_progress').upsert({
-            kp_id: kpId,
-            completed: true,
-            updated_at: new Date().toISOString()
-          });
-          if (error) {
-            console.error(error);
-            setSyncBadge('err', '⚠️ 儲存失敗');
+
+          const cacheUserId = user ? user.id : (authUser ? authUser.id : null);
+          let cacheSaved = true;
+          try {
+            writePreviewProgressCache(cacheUserId, state.completedPreviews);
+          } catch (error) {
+            console.error('儲存本機預習暫存失敗：', error);
+            cacheSaved = false;
+          }
+
+          if (user) {
+            setSyncBadge('', '儲存預習進度...');
+            try {
+              const { error } = await sb.from('preview_progress').upsert({
+                user_id: user.id,
+                kp_id: kpId,
+                completed: true,
+                updated_at: new Date().toISOString()
+              }, { onConflict: 'user_id,kp_id' });
+              if (error) throw error;
+
+              setSyncBadge('ok', '☁️ 已同步雲端');
+              showCloudError(cacheSaved ? '' : '雲端已同步，但無法儲存本機預習暫存。');
+            } catch (error) {
+              console.error(error);
+              setSyncBadge('err', '⚠️ 本機已暫存，雲端儲存失敗');
+              showCloudError((cacheSaved ? '雲端預習進度寫入失敗，已保留本機暫存：' : '雲端預習進度與本機暫存皆寫入失敗：') + error.message);
+            }
           } else {
-            setSyncBadge('ok', '☁️ 已同步雲端');
+            setSyncBadge('', '本機預習暫存');
+            showCloudError(!cacheSaved
+              ? '本機暫存失敗，請檢查瀏覽器儲存空間。'
+              : authCheckError
+                ? '無法確認 Supabase 登入狀態；預習進度暫存在本機。請檢查網路後登入同步。'
+                : '尚未登入 Supabase 帳號；預習進度已暫存在本機。登入後會載入帳號進度，訪客暫存不會自動併入。');
           }
           setTimeout(() => renderPreviews(), 700);
         }
@@ -1707,6 +1935,13 @@
       renderMistakeHistory();
       renderReviewList();
     }
+
+    sb.auth.onAuthStateChange((event, session) => {
+      updateAuthStatus(session ? session.user : null);
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
+        setTimeout(() => initCloudData(), 0);
+      }
+    });
 
     initCloudData();
   </script>

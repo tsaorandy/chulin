@@ -1403,7 +1403,6 @@
           updateStats();
           setSyncBadge('', '儲存預習進度...');
           const { error } = await sb.from('preview_progress').upsert({
-            user_id: currentUserId,
             kp_id: kpId,
             completed: true,
             updated_at: new Date().toISOString()
@@ -1444,7 +1443,7 @@
         status: 'PENDING',
         streak: 0,
         next_review_at: getTodayISO(),
-        last_reviewed_at: '',
+        last_reviewed_at: null,
         created_at: getTodayISO()
       };
 
